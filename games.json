@@ -7,9 +7,14 @@
     "emoji": "🔥",
     "trend": "Saudi Arabia officially enters winter (1 Dec)",
     "trend_ar": "دخول الشتاء رسمياً في السعودية",
-    "pitch": "Keep the camp fire alive: catch logs and karak, dodge the rain.",
-    "pitch_ar": "خلّ النار شابّة: امسك الحطب والكرك وتفادى المطر.",
+    "pitch": "Keep the camp fire alive: chain catches for combos, grab power-ups, survive the storms.",
+    "pitch_ar": "خلّ النار شابّة: اجمع كومبو، خذ القوى، واصمد بالعواصف.",
     "source": "https://saudigazette.com.sa/article/666646/saudi-arabia/saudi-arabia-enters-meteorological-winter-on-tuesday",
-    "colors": ["#ff6a2b", "#1b1440"]
+    "colors": [
+      "#ff6a2b",
+      "#1b1440"
+    ],
+    "thumb": "2026-12-01-kashta/thumb.svg",
+    "lb": "kashta"
   }
 ]

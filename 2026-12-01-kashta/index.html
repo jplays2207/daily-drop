@@ -31,11 +31,16 @@
   .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
   .ghost{background:transparent;border:2px solid #ffffff55;color:var(--ink);font-weight:800;padding:10px 18px;border-radius:14px;font-size:16px;cursor:pointer;text-decoration:none}
   [dir=rtl] .legend{text-align:right}
+  .combo{font-size:14px;color:var(--gold);min-height:18px}
+  .banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .3s}
+  .banner.on{opacity:1}
+  .pw{font-size:13px;opacity:.85}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="hud" id="hud" style="display:none"><div class="score" id="score">0</div><div class="heat"><i id="heat"></i></div></div>
+<div class="hud" id="hud" style="display:none"><div><div class="score" id="score">0</div><div class="combo" id="combo"></div></div><div class="heat"><i id="heat"></i></div></div>
+<div class="banner" id="banner"></div>
 <div class="top-btns"><a class="chip" href="../">🎮 <span data-t="more">More games</span></a><button class="chip" id="lang">عربي</button></div>
 
 <div class="screen" id="start">
@@ -46,7 +51,10 @@
   <div class="legend">
     <span>🪵 ☕ 🍡 <b data-t="feed">feed it</b></span>
     <span>💧 🌪️ <b data-t="dodge">dodge</b></span>
+    <span>🌴 <b data-t="magnet">dates = magnet</b></span>
+    <span>🧥 <b data-t="shield">farwa = shield</b></span>
   </div>
+  <p class="pw" data-t="combo">Chain catches for up to x5 points. Survive the storms.</p>
   <p class="small" data-t="how">Drag left and right to move the fire.</p>
   <button class="go" id="play" data-t="play">Yalla</button>
 </div>
@@ -56,6 +64,7 @@
   <div class="big" id="final">0</div>
   <p id="line"></p>
   <p class="small"><span data-t="best">Best</span>: <b id="best">0</b></p>
+  <div id="lb"></div>
   <div class="row">
     <button class="go" id="again" data-t="again">Again</button>
   </div>
@@ -68,10 +77,10 @@
 <script>
 (() => {
 const T = {
-  en:{tag:"Daily drop · 1 Dec 2026",pitch:"Winter officially landed in Saudi today. 25°C and everyone's pulling out the farwa. Keep the camp fire alive.",feed:"feed it",dodge:"dodge",how:"Drag left and right to move the fire.",play:"Yalla",out:"The fire's out",best:"Best",again:"Again",share:"Share",more:"More games",
+  en:{tag:"Daily drop · 1 Dec 2026",pitch:"Winter officially landed in Saudi today. 25°C and everyone's pulling out the farwa. Keep the camp fire alive.",feed:"feed it",dodge:"dodge",how:"Drag left and right to move the fire.",play:"Yalla",out:"The fire's out",best:"Best",again:"Again",share:"Share",more:"More games",magnet:"dates = magnet",shield:"farwa = shield",combo:"Chain catches for up to x5 points. Survive the storms.",storm:"⛈️ Storm incoming",calm:"✨ Clear skies: bonus x2",
       lines:["Bro the kashta lasted less than the rain did 💀","Mid fire. The shabab went home.","Decent. The karak stayed warm.","Fire was fire 🔥 the whole istiraha showed up","Kashta legend. They're naming the camp after you."],
       shared:"Copied! Send it to the group 📲",shareText:s=>`I kept the kashta fire alive for ${s} 🔥 beat me:`},
-  ar:{tag:"لعبة اليوم · ١ ديسمبر ٢٠٢٦",pitch:"رسمياً دخل الشتاء اليوم. الجو ٢٥ والكل طلّع الفروة. خلّ نار الكشتة شابّة.",feed:"زودها",dodge:"تفادى",how:"اسحب يمين ويسار تحرك النار.",play:"يلا",out:"طفت النار",best:"أفضل",again:"مرة ثانية",share:"شارك",more:"ألعاب ثانية",
+  ar:{tag:"لعبة اليوم · ١ ديسمبر ٢٠٢٦",pitch:"رسمياً دخل الشتاء اليوم. الجو ٢٥ والكل طلّع الفروة. خلّ نار الكشتة شابّة.",feed:"زودها",dodge:"تفادى",how:"اسحب يمين ويسار تحرك النار.",play:"يلا",out:"طفت النار",best:"أفضل",again:"مرة ثانية",share:"شارك",more:"ألعاب ثانية",magnet:"التمر = مغناطيس",shield:"الفروة = درع",combo:"اجمع ورا بعض لين x5 نقاط. اصمد بالعواصف.",storm:"⛈️ عاصفة جاية",calm:"✨ صحو: نقاط x2",
       lines:["الكشتة خلصت قبل المطر 💀","نار عادية. الشباب روّحوا.","مو بطال. الكرك ظل حار.","النار ولعت 🔥 الاستراحة كلها جات","أسطورة الكشتات. بيسمّون المخيم باسمك."],
       shared:"انسخ! ارسلها للقروب 📲",shareText:s=>`خليت نار الكشتة شابّة ${s} 🔥 تقدر تغلبني؟`}
 };
@@ -94,15 +103,18 @@ addEventListener('resize', resize); resize();
 const stars = Array.from({length:90},()=>({x:Math.random(),y:Math.random()*0.6,r:Math.random()*1.4+0.3,t:Math.random()*6}));
 const GOOD = [{e:'🪵',v:16,p:1},{e:'☕',v:10,p:3},{e:'🍡',v:8,p:2}];
 const BAD = [{e:'💧',v:-22},{e:'🌪️',v:-30}];
+const POW = [{e:'🌴',pw:'magnet'},{e:'🧥',pw:'shield'}];
 
-let state='start', fire, items, sparks, heat, score, t, spawnT, best=0, last=0, shake=0;
+let state='start', fire, items, sparks, heat, score, t, spawnT, best=0, last=0, shake=0, combo, magnet, shield, phase, phaseT, mult;
 try { best = +localStorage.getItem('kashta_best')||0; } catch(e){}
 
-function reset(){ fire={x:W/2,tx:W/2}; items=[]; sparks=[]; heat=70; score=0; t=0; spawnT=0; }
+function reset(){ fire={x:W/2,tx:W/2}; items=[]; sparks=[]; heat=70; score=0; t=0; spawnT=0; combo=0; magnet=0; shield=false; phase='normal'; phaseT=18; mult=1; }
+function banner(txt){ const b=$('banner'); b.textContent=txt; b.classList.add('on'); clearTimeout(banner.t); banner.t=setTimeout(()=>b.classList.remove('on'),1600); }
 
 function spawn(){
   const diff = Math.min(1, t/60);
-  const bad = Math.random() < 0.28 + diff*0.25;
+  if(Math.random()<0.05){ const k=POW[Math.random()<0.5?0:1]; items.push({...k,bad:false,x:24+Math.random()*(W-48),y:-30,vy:150,wob:Math.random()*6,size:36}); return; }
+  const bad = Math.random() < (phase==='storm'?0.7:phase==='calm'?0.12:0.28 + diff*0.25);
   const k = bad ? BAD[Math.random()<0.7?0:1] : GOOD[Math.floor(Math.random()*GOOD.length)];
   items.push({...k, bad, x: 24 + Math.random()*(W-48), y:-30, vy: 130 + Math.random()*60 + diff*170, wob:Math.random()*6, size: bad&&k.e==='🌪️'?40:32});
 }
@@ -110,18 +122,29 @@ function spawn(){
 function burst(x,y,col,n){ for(let i=0;i<n;i++) sparks.push({x,y,vx:(Math.random()-.5)*220,vy:-Math.random()*260,l:.6+Math.random()*.4,c:col}); }
 
 function update(dt){
-  t += dt; score += dt*10*(1+Math.min(2,t/40));
+  t += dt; score += dt*5*(1+Math.min(2,t/40));
+  phaseT -= dt;
+  if(phaseT<=0){
+    if(phase==='normal'){ phase='storm'; phaseT=6; banner(T[lang].storm); }
+    else if(phase==='storm'){ phase='calm'; phaseT=5; mult=2; banner(T[lang].calm); }
+    else { phase='normal'; phaseT=16; mult=1; }
+  }
+  magnet = Math.max(0, magnet-dt);
   fire.x += (fire.tx-fire.x)*Math.min(1,dt*14);
   heat -= dt*(5 + Math.min(9,t/8));
   spawnT -= dt;
-  if(spawnT<=0){ spawn(); spawnT = Math.max(0.28, 0.85 - t/90); }
+  if(spawnT<=0){ spawn(); spawnT = Math.max(0.24, (phase==='storm'?0.45:0.85) - t/90); }
   const fy = H - 120;
   for(const it of items){
     it.y += it.vy*dt; it.x += Math.sin(t*2+it.wob)*(it.e==='🌪️'?70:12)*dt;
+    if(magnet && !it.bad && !it.pw) it.x += (fire.x-it.x)*Math.min(1,dt*3);
     if(!it.hit && Math.abs(it.x-fire.x) < 46 && Math.abs(it.y-fy) < 40){
-      it.hit = true; heat = Math.max(0,Math.min(100, heat+it.v));
-      if(it.bad){ burst(it.x,fy,'#7fd3ff',14); shake=.25; navigator.vibrate&&navigator.vibrate(40); }
-      else { score += it.p*15; burst(it.x,fy,'#ffb84d',18); }
+      it.hit = true;
+      if(it.pw){ if(it.pw==='magnet') magnet=6; else shield=true; burst(it.x,fy,'#b6ff8a',24); }
+      else if(it.bad){
+        if(shield){ shield=false; burst(it.x,fy,'#ffffff',20); }
+        else { heat=Math.max(0,heat+it.v); combo=0; burst(it.x,fy,'#7fd3ff',14); shake=.25; navigator.vibrate&&navigator.vibrate(40); }
+      } else { heat=Math.min(100,heat+it.v); combo=Math.min(combo+1,40); score += it.p*15*Math.min(5,1+Math.floor(combo/5))*mult; burst(it.x,fy,'#ffb84d',18); }
     }
   }
   items = items.filter(i=>!i.hit && i.y < H+40);
@@ -132,6 +155,7 @@ function update(dt){
   if(heat<=0) end();
   $('score').textContent = Math.floor(score);
   $('heat').style.width = heat+'%';
+  const cm=Math.min(5,1+Math.floor(combo/5)); $('combo').textContent=(cm>1?'x'+cm+' ':'')+(mult>1?'✨x2 ':'')+(magnet?'🌴 ':'')+(shield?'🧥':'');
 }
 
 function draw(){
@@ -163,6 +187,8 @@ function draw(){
   }
   ctx.font='28px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
   if(state==='play') ctx.fillText('🫖', fire.x+56, fy+16);
+  if(shield){ ctx.strokeStyle='rgba(255,255,255,.6)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(fire.x,fy,62,Math.PI,0); ctx.stroke(); }
+  if(phase==='storm'){ ctx.fillStyle='rgba(120,160,255,.08)'; ctx.fillRect(0,0,W,H); }
   for(const it of items){ ctx.font=it.size+'px serif'; ctx.fillText(it.e,it.x,it.y); }
   for(const s of sparks){ ctx.globalAlpha=Math.max(0,s.l); ctx.fillStyle=s.c; ctx.fillRect(s.x,s.y,3,3); }
   ctx.globalAlpha=1; ctx.restore();
@@ -179,7 +205,8 @@ function end(){
   state='over'; const s=Math.floor(score);
   if(s>best){ best=s; try{localStorage.setItem('kashta_best',best)}catch(e){} }
   $('final').textContent=s; $('best').textContent=best;
-  const L=T[lang].lines; $('line').textContent=L[Math.min(L.length-1,Math.floor(s/400))];
+  const L=T[lang].lines; $('line').textContent=L[Math.min(L.length-1,Math.floor(s/1500))];
+  if(window.DD) DD.show($('lb'),'kashta',s);
   $('over').classList.remove('hide'); $('hud').style.display='none';
 }
 $('play').onclick=start; $('again').onclick=start;
@@ -194,5 +221,6 @@ addEventListener('keydown',e=>{ if(state!=='play') return; if(e.key==='ArrowLeft
 reset(); requestAnimationFrame(loop);
 })();
 </script>
+<script src="../lb.js"></script>
 </body>
 </html>

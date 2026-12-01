@@ -27,6 +27,11 @@
   .card{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;transition:transform .1s}
   .card:active{transform:scale(.97)}
   .card .em{font-size:36px}
+  .thumb{display:block;width:100%;aspect-ratio:1;border-radius:12px;object-fit:cover;background:#0004}
+  .today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,140px);gap:16px;align-items:center}
+  .today .thumb{border-radius:18px;box-shadow:0 8px 24px #0006}
+  .card .top{display:flex;justify-content:space-between;font-size:12px;margin-top:6px;color:var(--gold)}
+  @media(max-width:420px){.today{grid-template-columns:1fr 96px}}
   .card b{display:block;margin-top:6px;font-size:16px}
   .card small{display:block;color:var(--dim);margin-top:4px;font-size:12px;line-height:1.3}
   .card .d{font-size:11px;color:var(--gold);font-weight:700;margin-top:8px}
@@ -41,7 +46,7 @@
     <div>
       <div class="tag" data-t="tag">Daily Drop · لعبة اليوم</div>
       <h1 data-t="h1">One new game. Every day.</h1>
-      <p class="sub" data-t="sub">Whatever the timeline's talking about, we turn it into a 30-second game.</p>
+      <p class="sub" data-t="sub">Whatever the internet's talking about, we turn it into a game worth topping the leaderboard on.</p>
     </div>
     <button class="chip" id="lang">عربي</button>
   </header>
@@ -53,8 +58,8 @@
 <script>
 (() => {
 const T = {
-  en:{tag:"Daily Drop · لعبة اليوم",h1:"One new game. Every day.",sub:"Whatever the timeline's talking about, we turn it into a 30-second game.",archive:"The catalog",foot:"New drop every morning, 6:47 Riyadh time. Come back tomorrow.",play:"Play today's",trend:"Trending",empty:"More drops land here every day."},
-  ar:{tag:"لعبة اليوم · Daily Drop",h1:"لعبة جديدة. كل يوم.",sub:"أي شي التايملاين يتكلم عنه، نسويه لعبة ٣٠ ثانية.",archive:"كل الألعاب",foot:"لعبة جديدة كل صباح الساعة ٦:٤٧ بتوقيت الرياض. ارجع بكرة.",play:"العب لعبة اليوم",trend:"الترند",empty:"كل يوم تنزل لعبة جديدة هنا."}
+  en:{tag:"Daily Drop · لعبة اليوم",h1:"One new game. Every day.",sub:"Whatever the timeline's talking about, we turn it into a game worth topping the leaderboard on.",archive:"The catalog",foot:"New drop every morning, 6:47 Riyadh time. Come back tomorrow.",play:"Play today's",best:"Top",trend:"Trending",empty:"More drops land here every day."},
+  ar:{tag:"لعبة اليوم · Daily Drop",h1:"لعبة جديدة. كل يوم.",sub:"أي شي الإنترنت يتكلم عنه، نسويه لعبة تتنافس فيها على الترتيب.",archive:"كل الألعاب",foot:"لعبة جديدة كل صباح الساعة ٦:٤٧ بتوقيت الرياض. ارجع بكرة.",play:"العب لعبة اليوم",best:"الأول",trend:"الترند",empty:"كل يوم تنزل لعبة جديدة هنا."}
 };
 let lang='en'; try{ lang=localStorage.getItem('daily_lang')||((navigator.language||'').startsWith('ar')?'ar':'en'); }catch(e){}
 let games=[];
@@ -68,17 +73,24 @@ function render(){
   const [top,...rest]=games;
   const today=document.getElementById('today');
   today.innerHTML = top ? `<a class="today" href="${esc(top.slug)}/" style="background:linear-gradient(135deg,${esc(top.colors?.[0]||'#ff6a2b')},${esc(top.colors?.[1]||'#1b1440')})">
-      <div class="em">${esc(top.emoji)}</div><h2>${esc(f(top,'title'))}</h2>
+      <div><h2>${esc(top.emoji)} ${esc(f(top,'title'))}</h2>
       <div class="trend">📈 ${esc(T[lang].trend)}: ${esc(f(top,'trend'))}</div>
-      <p class="pitch">${esc(f(top,'pitch'))}</p><span class="play">${esc(T[lang].play)} ▶</span></a>` : '';
+      <p class="pitch">${esc(f(top,'pitch'))}</p><span class="play">${esc(T[lang].play)} ▶</span><div class="top" data-lb="${esc(top.lb||'')}"></div></div>${top.thumb?`<img class="thumb" alt="" src="${esc(top.thumb)}">`:''}</a>` : '';
+  loadTops();
   document.getElementById('grid').innerHTML = rest.length ? rest.map(g=>`<a class="card" href="${esc(g.slug)}/">
-      <div class="em">${esc(g.emoji)}</div><b>${esc(f(g,'title'))}</b><small>${esc(f(g,'trend'))}</small><div class="d">${esc(fmt(g.date))}</div></a>`).join('')
+      ${g.thumb?`<img class="thumb" alt="" src="${esc(g.thumb)}">`:`<div class="em">${esc(g.emoji)}</div>`}<b>${esc(f(g,'title'))}</b><small>${esc(f(g,'trend'))}</small><div class="d">${esc(fmt(g.date))}</div><div class="top" data-lb="${esc(g.lb||'')}"></div></a>`).join('')
     : `<p class="empty">${esc(T[lang].empty)}</p>`;
+}
+function loadTops(){
+  if(!window.DD) return;
+  document.querySelectorAll('[data-lb]').forEach(el=>{ const k=el.dataset.lb; if(!k) return;
+    DD.top(k,1).then(r=>{ el.textContent = r[0] ? `🏆 ${T[lang].best}: ${r[0].name} · ${r[0].score}` : ''; }).catch(()=>{}); });
 }
 document.getElementById('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';try{localStorage.setItem('daily_lang',lang)}catch(e){}render();};
 fetch('games.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{games=g.sort((a,b)=>b.date.localeCompare(a.date));render();}).catch(()=>render());
 render();
 })();
 </script>
+<script src="lb.js"></script>
 </body>
 </html>
