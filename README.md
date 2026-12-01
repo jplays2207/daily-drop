@@ -18,7 +18,13 @@ Runs every day at 06:47 Riyadh time as a scheduled task. If `games.json` already
 
 ### 1. Pick the theme
 - **Mix it up.** International by default. Rotate across cultures and regions: global internet trends, sport, film/music moments, space, science, food, holidays and festivals around the world. Gulf/Arab themes are welcome some days, not every day. Check the last 7 entries in `games.json` and pick a different region/vibe.
-- **Trending** (most days): something heavily trending today. Keep a source URL.
+- **Calendar events come first.** Every run, search what's on the calendar today and in the next 7 days worldwide. If a big cultural, religious-festive or sporting moment is today or within a few days, make it the theme (a lead-up game is fine, e.g. a countdown game the day before). Look out for:
+  - Holidays and festivals: New Year, Christmas, Hanukkah, Diwali, Lunar New Year, Ramadan (start, nights, Eid al-Fitr), Eid al-Adha, Saudi National Day and Founding Day, UAE National Day, Halloween, Valentine's Day, Holi, Nowruz, Songkran, Day of the Dead, Thanksgiving, Carnival, Oktoberfest.
+  - Sport: Premier League, La Liga, Saudi Pro League, Champions League and NBA season starts and finals, Super Bowl, World Cup and Olympics, F1 races (especially Saudi, Bahrain, Abu Dhabi, Qatar), Wimbledon, the Tour de France, big boxing nights.
+  - Seasons and culture: Riyadh Season, Ramadan nights, back-to-school, Black Friday, summer holidays, award shows, big game or film launches (skin the vibe, never the IP).
+  - Always check real dates with a search (Islamic dates shift each year). Never guess a date.
+  - Religious occasions get a warm, festive, respectful skin (lanterns, family, food, fireworks), never jokes about the faith itself.
+- **Trending** (other days): something heavily trending today. Keep a source URL.
 - **Public-domain IP** (some days, or combined with a trend): characters and stories that are free to use. Good sources:
   - US public domain as of 2026: works published 1930 or earlier, e.g. Betty Boop's first 1930 version, Pluto's first appearance (as Rover), early Popeye (1929 comic), Steamboat Willie-era Mickey (1928 film version only), Tintin's first book (US only), Nancy Drew's first books, Sam Spade, Winnie-the-Pooh and Piglet (book versions, not Disney's look), Peter Pan, The Wizard of Oz books, Alice in Wonderland, Sherlock Holmes, Dracula, Frankenstein, Robin Hood, King Arthur, Sinbad and the Thousand and One Nights, Journey to the West's Monkey King, Greek/Norse/Egyptian myths, Aesop, Grimm, Andersen, world folklore.
   - Only use the version that is actually public domain (the original book/film look, never a later redesign). Never use trademarks as the game's name or logo (e.g. don't call a game "Mickey Mouse ..."). Note US vs. rest-of-world differences in the source line.
