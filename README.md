@@ -24,4 +24,5 @@ Runs every day at 06:47 Riyadh time as a scheduled task. If `games.json` already
    - Emoji and canvas/CSS drawings only, so nothing needs licensing.
 3. **Add it** to the top of `games.json`.
 4. **Check it** loads in headless Chromium at phone size with no console errors, and that a run can end.
-5. **Ship it**: commit `Daily drop YYYY-MM-DD: <title>` and push.
+5. **Send it for testing**: commit `Daily drop YYYY-MM-DD: <title>` on a branch and open a pull request into `main`, assigned to jplays2207. Also publish the game as a private Claude Artifact so J can play it on their phone before going live.
+6. **Go live**: J tests it and merges the pull request. Every merge to `main` deploys to https://jplays2207.github.io/daily-drop/
