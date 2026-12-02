@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-02",
+    "slug": "2026-12-02-boxbox",
+    "title": "Box Box!",
+    "title_ar": "بوكس بوكس!",
+    "emoji": "🏁",
+    "trend": "Motor racing's season finale under the lights in Abu Dhabi (3–6 Dec)",
+    "trend_ar": "ختام موسم سباقات الفورمولا تحت الأنوار في أبوظبي (٣–٦ ديسمبر)",
+    "pitch": "You're the pit crew: hit every wheel on the beat, dodge the red, chase a sub-2-second stop.",
+    "pitch_ar": "أنت طاقم الصيانة: اضرب كل كفر على الإيقاع، تفادى الأحمر، ووقفة أقل من ثانيتين.",
+    "source": "https://www.gulftoday.ae/sport/2026/11/13/abu-dhabi-set-to-host-18th-formula-1-grand-prix-from-december-3-to-6",
+    "colors": [
+      "#ff2e63",
+      "#0d0a26"
+    ],
+    "thumb": "2026-12-02-boxbox/thumb.svg",
+    "lb": "boxbox"
+  },
+  {
     "date": "2026-12-01",
     "slug": "2026-12-01-kashta",
     "title": "Kashta Fire",
