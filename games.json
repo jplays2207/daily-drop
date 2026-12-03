@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-03",
+    "slug": "2026-12-03-dreidel",
+    "title": "Dreidel Duel",
+    "title_ar": "مبارزة الدريدل",
+    "emoji": "🕎",
+    "trend": "Hanukkah, the festival of lights, starts at sundown Fri 4 Dec",
+    "trend_ar": "عيد حانوكا (عيد الأنوار) يبدأ مع غروب الجمعة ٤ ديسمبر",
+    "pitch": "Spin your dreidel, knock rivals off the table, chain KOs and light all eight candles.",
+    "pitch_ar": "لِف الدريدل، طيّر الباقين من الطاولة، سلسل الإسقاطات ونوّر الثمان شموع.",
+    "source": "https://www.hebcal.com/holidays/chanukah-2026",
+    "colors": [
+      "#ffcf4a",
+      "#0b1638"
+    ],
+    "thumb": "2026-12-03-dreidel/thumb.svg",
+    "lb": "dreidel"
+  },
+  {
     "date": "2026-12-02",
     "slug": "2026-12-02-boxbox",
     "title": "Box Box!",
