@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Dreidel Duel · مبارزة الدريدل</title>
+<meta name="description" content="Eight nights of lights start Friday. Spin your dreidel, knock the others off the table, light all eight candles.">
+<meta name="theme-color" content="#0b1638">
+<style>
+  :root{--ink:#f3f6ff;--blue:#3d8bff;--sky:#9cc8ff;--gold:#ffcf4a;--flame:#ff9a2e;--night:#0b1638;--mint:#7dffc4;--red:#ff5470}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--night);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100vw;height:100dvh}
+  .hud{position:fixed;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:800;z-index:2}
+  .hud .score{font-size:28px;text-shadow:0 2px 0 #000;font-variant-numeric:tabular-nums}
+  .hud .sub{font-size:13px;color:var(--gold);min-height:17px}
+  .hud .right{text-align:end;font-size:13px;opacity:.9}
+  .chips{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));right:12px;display:flex;gap:8px;z-index:5}
+  .chip{pointer-events:auto;background:#ffffff1a;border:1px solid #ffffff33;color:var(--ink);padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 16px 64px;background:radial-gradient(circle at 50% 35%,#1d3a86e6,#0b1638f4 70%);overflow:auto;z-index:4}
+  .screen.hide{display:none}
+  .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800}
+  h1{font-size:48px;line-height:1;margin:8px 0 4px;font-weight:900;color:#fff;text-shadow:3px 3px 0 var(--blue),6px 6px 0 #00000088}
+  .ar{font-size:26px;color:var(--sky);margin-bottom:10px;font-weight:800}
+  p{max-width:340px;opacity:.92;line-height:1.45;margin:6px 0}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:12px 0;font-size:14px;text-align:start;max-width:340px}
+  .go{margin-top:14px;font-size:22px;font-weight:900;padding:14px 44px;border-radius:14px;border:0;background:linear-gradient(#ffe07a,#ffb400);color:#2a1a00;box-shadow:0 6px 0 #9a6a00;cursor:pointer;letter-spacing:.03em;font-family:inherit}
+  .go:active{transform:translateY(4px);box-shadow:0 2px 0 #9a6a00}
+  .small{font-size:13px;opacity:.75;margin-top:10px}
+  .big{font-size:64px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  .stats{display:flex;gap:18px;justify-content:center;font-size:14px;margin-top:4px}
+  .stats b{display:block;font-size:20px;color:var(--sky)}
+  .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+  .ghost{background:transparent;border:2px solid #ffffff55;color:var(--ink);font-weight:800;padding:10px 18px;border-radius:14px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+  [dir=rtl] .legend{text-align:right}
+  .banner{position:fixed;top:30%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;padding:0 12px}
+  .banner small{display:block;font-size:16px;color:var(--gold);margin-top:4px}
+  .banner.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud" style="display:none">
+  <div><div class="score" id="score">0</div><div class="sub" id="sub"></div></div>
+  <div class="right" id="night">Night 1</div>
+</div>
+<div class="banner" id="banner"></div>
+<div class="chips"><a class="chip" href="../">🎮 <span data-t="more">More games</span></a><button class="chip" id="lang">عربي</button></div>
+
+<div class="screen" id="start">
+  <div class="tag" data-t="tag">Daily drop · 3 Dec 2026</div>
+  <h1>DREIDEL DUEL</h1>
+  <div class="ar">مبارزة الدريدل</div>
+  <p data-t="pitch">Hanukkah, the festival of lights, starts at sundown Friday. Eight nights, eight candles, one very crowded table.</p>
+  <div class="legend">
+    <span>👆 <b data-t="l1">drag to steer</b></span>
+    <span>💥 <b data-t="l2">tap or flick to dash</b></span>
+    <span>🪙 <b data-t="l3">gelt fills the pot</b></span>
+    <span>🍩 <b data-t="l4">doughnut = spin refill</b></span>
+    <span>🫒 <b data-t="l5">oil = 8s of mighty spin</b></span>
+    <span>✨ <b data-t="l6">sparkler = blast wave</b></span>
+  </div>
+  <p class="small" data-t="how">Knock other dreidels off the table. Quick KOs chain the multiplier. Clear a night to light a candle. If your spin runs out, you topple.</p>
+  <button class="go" id="play" data-t="play">Spin it</button>
+</div>
+
+<div class="screen hide" id="over">
+  <div class="tag" data-t="out">You toppled</div>
+  <div class="big" id="final">0</div>
+  <div class="stats">
+    <div><b id="sNight">1</b><span data-t="nights">nights lit</span></div>
+    <div><b id="sKo">0</b><span data-t="kos">knock-outs</span></div>
+    <div><b id="sCombo">x1</b><span data-t="combo">best chain</span></div>
+  </div>
+  <p id="line"></p>
+  <p class="small"><span data-t="best">Best</span>: <b id="best">0</b></p>
+  <div id="lb"></div>
+  <div class="row"><button class="go" id="again" data-t="again">Spin again</button></div>
+  <div class="row">
+    <button class="ghost" id="share" data-t="share">Share</button>
+    <a class="ghost" href="../" data-t="more">More games</a>
+  </div>
+</div>
+
+<script>
+(() => {
+const T = {
+  en:{tag:"Daily drop · 3 Dec 2026",pitch:"Hanukkah, the festival of lights, starts at sundown Friday. Eight nights, eight candles, one very crowded table.",
+    l1:"drag to steer",l2:"tap or flick to dash",l3:"gelt fills the pot",l4:"doughnut = spin refill",l5:"oil = 8s of mighty spin",l6:"sparkler = blast wave",
+    how:"Knock other dreidels off the table. Quick KOs chain the multiplier. Clear a night to light a candle. If your spin runs out, you topple.",play:"Spin it",
+    out:"You toppled",nights:"nights lit",kos:"knock-outs",combo:"best chain",best:"Best",again:"Spin again",share:"Share",more:"More games",
+    night:"Night",encore:"Bonus night",ko:"KNOCK-OUT",bank:"BANK SHOT",shave:"CLOSE SHAVE",ringout:"OFF THE TABLE! -25 spin",
+    donut:"+SPIN",oil:"THE OIL LASTS!",spark:"BLAST!",boss:"👑 The Big Spinner wants the table",bossko:"BIG SPINNER DOWN",
+    clear:"Night lit 🕯️",pot:"Pot",letters:{N:"Nun: half the pot",G:"Gimel: the WHOLE pot x2!",H:"Hei: the pot",S:"Shin: a quarter"},
+    low:"LOW SPIN",all8:"ALL EIGHT LIT ✨",
+    lines:["Wobbly start. Even the latkes saw that coming.","Respectable spin. Grandma's mildly impressed.","Table champ. The gelt is yours 🪙","Eight-candle legend. The whole family wants a rematch.","Unbeatable spin. They're naming a doughnut after you 🍩"],
+    shared:"Copied! Send it to the group 📲",shareText:(s,n)=>`I scored ${s} on Dreidel Duel and lit ${n} candle${n===1?'':'s'} 🕎 beat me:`},
+  ar:{tag:"لعبة اليوم · ٣ ديسمبر ٢٠٢٦",pitch:"عيد حانوكا، عيد الأنوار، يبدأ مع غروب الجمعة. ثمان ليالي، ثمان شموع، وطاولة زحمة مرة.",
+    l1:"اسحب عشان توجّه",l2:"اضغط أو اسحب بسرعة للاندفاع",l3:"العملات الذهبية تعبّي الجرّة",l4:"الدونات = لفّ إضافي",l5:"الزيت = ٨ ثواني قوة",l6:"الشرارة = موجة تدفّ الكل",
+    how:"طيّر الدريدلات الثانية من الطاولة. الإسقاط السريع يرفع المضاعف. نظّف الليلة وتنوّر شمعة. إذا خلص لفّك، طحت.",play:"لِف",
+    out:"طحت",nights:"ليالي منوّرة",kos:"إسقاطات",combo:"أعلى سلسلة",best:"أفضل",again:"مرة ثانية",share:"شارك",more:"ألعاب ثانية",
+    night:"الليلة",encore:"ليلة إضافية",ko:"برّا!",bank:"ضربة ارتداد",shave:"على الشعرة",ringout:"طحت من الطاولة! -٢٥ لفّ",
+    donut:"+لفّ",oil:"الزيت ما خلص!",spark:"بووم!",boss:"👑 الدوّامة الكبيرة تبي الطاولة",bossko:"الكبيرة طاحت",
+    clear:"تنوّرت شمعة 🕯️",pot:"الجرّة",letters:{N:"نون: نص الجرّة",G:"غيمل: الجرّة كلها x2!",H:"هي: الجرّة",S:"شين: ربعها"},
+    low:"اللفّ قليل",all8:"الثمان شموع منوّرة ✨",
+    lines:["بداية مترنحة. حتى الفطاير شافتها جاية.","لفّة محترمة. الجدّة انبسطت شوي.","بطل الطاولة. الذهب لك 🪙","أسطورة الثمان شموع. العائلة كلها تبي إعادة.","لفّ ما ينهزم. بيسمّون دونات باسمك 🍩"],
+    shared:"انتسخ! أرسله للقروب 📲",shareText:(s,n)=>`جبت ${s} في مبارزة الدريدل ونوّرت ${n} شموع 🕎 تقدر تغلبني؟`}
+};
+const $=id=>document.getElementById(id);
+let lang='en';
+try{ lang = localStorage.getItem('daily_lang') || ((navigator.language||'').startsWith('ar') ? 'ar' : 'en'); }catch(e){}
+function applyLang(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>{ const v=T[lang][el.dataset.t]; if(typeof v==='string') el.textContent=v; });
+  $('lang').textContent=lang==='ar'?'English':'عربي';
+}
+$('lang').onclick=()=>{ lang=lang==='ar'?'en':'ar'; try{localStorage.setItem('daily_lang',lang)}catch(e){} applyLang(); };
+applyLang();
+
+const cv=$('c'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1, A={x:0,y:0,R:100,s:1};
+function resize(){
+  DPR=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  const R=Math.min(W*0.45,H*0.36);
+  const old=A.R; A={x:W/2,y:H*0.57,R,s:R/170};
+  // rescale entities if the arena changed size
+  if(old && P && old!==R){ const k=R/old; for(const e of [P,...foes,...items]){ e.x=A.x+(e.x-A.x)*k; e.y=A.y+(e.y-A.y)*k; } }
+}
+addEventListener('resize',resize);
+
+let best=0; try{ best=+localStorage.getItem('dreidel_best')||0; }catch(e){}
+let state='start', score=0, night=1, spin=100, combo=0, comboT=0, bestCombo=1, kos=0, lit=0, pot=0;
+let P=null, foes=[], items=[], sparks=[], pops=[], rings=[], queue=[], spawnT=0, phase='intro', phaseT=0;
+let dbg={ring:0,dmg:0,dash:0}; let shake=0, flash=0, oilT=0, now=0, last=0, itemT={gelt:1,donut:6,oil:18,spark:14}, nearCD=0, lowWarn=0;
+
+const LET=['N','G','H','S'], GLYPH={N:'נ',G:'ג',H:'ה',S:'ש'};
+const KIND={
+  top:{r:16,m:1,col:'#9cc8ff',col2:'#2a5bd7',pts:100,acc:320},
+  chaser:{r:15,m:1,col:'#ff7d93',col2:'#b3123a',pts:150,acc:520},
+  heavy:{r:24,m:3,col:'#e9b75a',col2:'#7a4f12',pts:250,acc:260},
+  zip:{r:11,m:.6,col:'#7dffc4',col2:'#0b8a5a',pts:200,acc:380},
+  boss:{r:40,m:6,col:'#ffd54a',col2:'#a86b00',pts:2000,acc:330}
+};
+function mk(kind,x,y){ const k=KIND[kind]; return {kind,x,y,vx:0,vy:0,r:k.r*A.s,m:k.m,ang:Math.random()*7,stun:0,drop:kind==='player'?0:0.5,fall:0,hit:-9,t:Math.random()*3,hp:kind==='boss'?6:1,tx:x,ty:y,mode:'orbit',mt:1+Math.random()*2,cx:0,cy:0}; }
+
+function reset(){
+  resize();
+  score=0; night=1; spin=100; combo=0; comboT=0; bestCombo=1; kos=0; lit=0; pot=0; oilT=0; flash=0; shake=0;
+  P={kind:'player',x:A.x,y:A.y,vx:0,vy:0,r:18*A.s,m:1.4,ang:0,dash:0,dcd:0,fall:0,stun:0,drop:0};
+  foes=[]; items=[]; sparks=[]; pops=[]; rings=[]; queue=[]; dbg={ring:0,dmg:0,dash:0};
+  itemT={gelt:1,donut:8,oil:20,spark:16};
+  beginNight();
+}
+
+function nightPlan(n){
+  if(n===8) return ['boss','top','chaser','zip'];
+  if(n>8 && n%4===0) return ['boss','heavy','zip','chaser','top'];
+  const plan=[], count=Math.min(9,2+n+(n>8?1:0));
+  const pool=['top','top','top'];
+  if(n>=2) pool.push('chaser','chaser');
+  if(n>=3) pool.push('zip','zip');
+  if(n>=4) pool.push('heavy');
+  if(n>=6) pool.push('chaser','heavy','zip');
+  for(let i=0;i<count;i++) plan.push(i===0&&n>=4?'heavy':pool[(Math.random()*pool.length)|0]);
+  return plan;
+}
+function beginNight(){
+  queue=nightPlan(night); phase='intro'; phaseT=1.6; spawnT=0; pot=0;
+  const name = night<=8 ? `${T[lang].night} ${night}` : `${T[lang].encore} ${night-8}`;
+  banner(name + (night===8||(night>8&&night%4===0)?`<small>${T[lang].boss}</small>`:''));
+  $('night').textContent=name;
+}
+let bannerTO=0;
+function banner(html,ms=1500){ const b=$('banner'); b.innerHTML=html; b.classList.add('on'); clearTimeout(bannerTO); bannerTO=setTimeout(()=>b.classList.remove('on'),ms); }
+
+function pop(x,y,txt,c='#fff',s=20){ pops.push({x,y,txt,c,s,l:1}); }
+function burst(x,y,c,n=18,sp=220){ for(let i=0;i<n;i++){ const a=Math.random()*7, v=(.3+Math.random())*sp*A.s; sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.5,c}); } }
+const mult=()=>Math.max(1,combo);
+
+// ---------- input ----------
+const stick={on:false,sx:0,sy:0,x:0,y:0,t0:0,id:null};
+const keys={};
+cv.addEventListener('pointerdown',e=>{ e.preventDefault(); if(state!=='play') return; stick.on=true; stick.id=e.pointerId; stick.sx=stick.x=e.clientX; stick.sy=stick.y=e.clientY; stick.t0=performance.now(); });
+addEventListener('pointermove',e=>{ if(stick.on&&e.pointerId===stick.id){ stick.x=e.clientX; stick.y=e.clientY; } });
+function up(e){
+  if(!stick.on||e.pointerId!==stick.id) return;
+  const dt=performance.now()-stick.t0, dx=stick.x-stick.sx, dy=stick.y-stick.sy, d=Math.hypot(dx,dy);
+  stick.on=false;
+  if(dt<260 && d<18) dash(null);
+  else if(dt<260 && d>40) dash([dx/d,dy/d]);
+}
+addEventListener('pointerup',up); addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(e.code==='Space'||e.key==='Enter'){ e.preventDefault(); if(state==='play') dash(keyDir()); else if(!$('start').classList.contains('hide')||!$('over').classList.contains('hide')) start(); }
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+function keyDir(){
+  let x=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0), y=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+  const d=Math.hypot(x,y); return d?[x/d,y/d]:null;
+}
+function dash(dir){
+  if(state!=='play'||!P||P.fall||P.dcd>0) return;
+  if(!dir){
+    const sp=Math.hypot(P.vx,P.vy);
+    if(sp>60*A.s) dir=[P.vx/sp,P.vy/sp];
+    else { // auto-aim at nearest foe
+      let bestD=1e9,f=null; for(const o of foes){ if(o.fall||o.drop>0) continue; const d=Math.hypot(o.x-P.x,o.y-P.y); if(d<bestD){bestD=d;f=o;} }
+      if(!f) return; dir=[(f.x-P.x)/bestD,(f.y-P.y)/bestD];
+    }
+  }
+  const v=640*A.s; P.vx=dir[0]*v; P.vy=dir[1]*v; P.dash=.28; P.dcd=.5;
+  if(oilT<=0) spin-=4; dbg.dash++;
+  burst(P.x,P.y,'#ffcf4a',8,120);
+}
+
+// ---------- update ----------
+function update(dt){
+  now+=dt;
+  const s=A.s, R=A.R;
+  // spin drain
+  const drain = oilT>0 ? 0 : (1.1+0.14*Math.min(night,14));
+  spin-=drain*dt; oilT=Math.max(0,oilT-dt);
+  if(spin<25){ lowWarn-=dt; if(lowWarn<=0){ pop(P.x,P.y-P.r*2,T[lang].low,'#ff5470',16); lowWarn=2.5; } }
+  if(spin<=0){ spin=0; return end(); }
+  if(comboT>0){ comboT-=dt; if(comboT<=0) combo=0; }
+  nearCD=Math.max(0,nearCD-dt);
+
+  // phases
+  if(phase==='intro'){ phaseT-=dt; if(phaseT<=0) phase='fight'; }
+  if(phase==='fight'){
+    spawnT-=dt;
+    if(queue.length && spawnT<=0){
+      const kind=queue.shift(), a=Math.random()*7, d=R*(.55+Math.random()*.25);
+      let x=A.x+Math.cos(a)*d, y=A.y+Math.sin(a)*d;
+      if(Math.hypot(x-P.x,y-P.y)<R*.4){ x=A.x-(x-A.x); y=A.y-(y-A.y); }
+      foes.push(mk(kind,x,y)); spawnT=Math.max(.35,.9-night*.05);
+    }
+    if(!queue.length && !foes.length) clearNight();
+  }
+  if(phase==='clear'){ phaseT-=dt; if(phaseT<=0){ night++; beginNight(); } }
+
+  // items
+  for(const k in itemT) itemT[k]-=dt;
+  const has=k=>items.some(i=>i.k===k);
+  if(itemT.gelt<=0){ if(items.filter(i=>i.k==='gelt').length<4) spawnItem('gelt'); itemT.gelt=2.2; }
+  if(itemT.donut<=0){ if(!has('donut')) spawnItem('donut'); itemT.donut=spin<45?7:12; }
+  if(night>=2 && itemT.oil<=0){ if(!has('oil')) spawnItem('oil'); itemT.oil=24; }
+  if(night>=3 && itemT.spark<=0){ if(!has('spark')) spawnItem('spark'); itemT.spark=19; }
+  for(const it of items){ it.l-=dt; it.b+=dt; }
+  items=items.filter(it=>{
+    if(it.l<=0) return false;
+    if(!P.fall && Math.hypot(it.x-P.x,it.y-P.y)<P.r+14*s){ grab(it); return false; }
+    return true;
+  });
+
+  // player control
+  let ax=0, ay=0;
+  if(!P.fall){
+    if(stick.on){ const dx=stick.x-stick.sx, dy=stick.y-stick.sy, d=Math.hypot(dx,dy); if(d>6){ const m=Math.min(1,d/55); ax=dx/d*m; ay=dy/d*m; } }
+    const kd=keyDir(); if(kd){ ax=kd[0]; ay=kd[1]; }
+    const acc=(oilT>0?1250:1000)*s;
+    P.vx+=ax*acc*dt; P.vy+=ay*acc*dt;
+  }
+  P.dash=Math.max(0,P.dash-dt); P.dcd=Math.max(0,P.dcd-dt);
+  const fr=Math.exp(-(P.dash>0?0.6:2.1)*dt); P.vx*=fr; P.vy*=fr;
+  const vmax=(P.dash>0?700:400)*s, sp=Math.hypot(P.vx,P.vy); if(sp>vmax){ P.vx*=vmax/sp; P.vy*=vmax/sp; }
+  P.x+=P.vx*dt; P.y+=P.vy*dt; P.ang+=dt*(8+spin*.12);
+
+  // foes AI
+  const lvl=Math.min(night,16);
+  for(const f of foes){
+    f.ang+=dt*(10+f.m); f.t+=dt;
+    if(f.drop>0){ f.drop-=dt; continue; }
+    if(f.fall){ continue; }
+    f.stun=Math.max(0,f.stun-dt);
+    const k=KIND[f.kind], dx=P.x-f.x, dy=P.y-f.y, d=Math.hypot(dx,dy)||1;
+    let tx=0, ty=0, acc=k.acc*s*(1+0.07*(lvl-1));
+    if(f.stun<=0){
+      if(f.kind==='top'){
+        f.mt-=dt; if(f.mt<=0){ const a=Math.random()*7, r=R*Math.random()*.6; f.tx=A.x+Math.cos(a)*r; f.ty=A.y+Math.sin(a)*r; f.mt=1+Math.random()*1.5; if(Math.random()<.25+.04*lvl){ f.tx=P.x; f.ty=P.y; } }
+        const ex=f.tx-f.x, ey=f.ty-f.y, ed=Math.hypot(ex,ey)||1; tx=ex/ed; ty=ey/ed;
+      } else if(f.kind==='chaser' || f.kind==='heavy'){ tx=dx/d; ty=dy/d; }
+      else if(f.kind==='zip'){
+        f.mt-=dt;
+        if(f.mode==='orbit'){ tx=-dy/d*.9+dx/d*(d>R*.5?.5:-.3); ty=dx/d*.9+dy/d*(d>R*.5?.5:-.3); if(f.mt<=0){ f.mode='aim'; f.mt=.6; } }
+        else if(f.mode==='aim'){ f.vx*=.9; f.vy*=.9; f.cx=dx/d; f.cy=dy/d; acc=0; if(f.mt<=0){ f.mode='go'; f.mt=.5; f.vx=f.cx*560*s*(1+.04*lvl); f.vy=f.cy*560*s*(1+.04*lvl); } }
+        else { acc=0; if(f.mt<=0){ f.mode='orbit'; f.mt=1.4+Math.random()*1.4; } }
+      } else if(f.kind==='boss'){
+        f.mt-=dt;
+        if(f.mode==='aim'){ acc=0; f.vx*=.92; f.vy*=.92; f.cx=dx/d; f.cy=dy/d; if(f.mt<=0){ f.mode='go'; f.mt=.7; f.vx=f.cx*480*s; f.vy=f.cy*480*s; shake=.2; } }
+        else if(f.mode==='go'){ acc=0; if(f.mt<=0){ f.mode='orbit'; f.mt=2.5; } }
+        else { tx=dx/d; ty=dy/d; acc*=.6; if(f.mt<=0){ f.mode='aim'; f.mt=.8; } }
+      }
+      // stay on the table unless knocked
+      const cd=Math.hypot(f.x-A.x,f.y-A.y);
+      if(cd>R*.78){ const w=(cd-R*.78)/(R*.22)*1.6; tx+=(A.x-f.x)/cd*w; ty+=(A.y-f.y)/cd*w; }
+      const tl=Math.hypot(tx,ty); if(tl>0){ f.vx+=tx/Math.max(1,tl)*acc*dt; f.vy+=ty/Math.max(1,tl)*acc*dt; }
+    }
+    const ff=Math.exp(-(f.mode==='go'?0.4:1.6)*dt); f.vx*=ff; f.vy*=ff;
+    f.x+=f.vx*dt; f.y+=f.vy*dt;
+  }
+
+  // collisions
+  const bodies=[P,...foes.filter(f=>f.drop<=0&&!f.fall)];
+  for(let i=0;i<bodies.length;i++) for(let j=i+1;j<bodies.length;j++) collide(bodies[i],bodies[j]);
+
+  // near misses
+  if(!P.fall && nearCD<=0){
+    for(const f of foes){ if(f.fall||f.drop>0) continue; const d=Math.hypot(f.x-P.x,f.y-P.y)-f.r-P.r; const rv=Math.hypot(f.vx-P.vx,f.vy-P.vy)/s;
+      if(d>0 && d<9*s && rv>330){ const b=25*mult(); score+=b; pop(P.x,P.y-P.r*1.6,`${T[lang].shave} +${b}`,'#7dffc4',15); nearCD=.8; break; } }
+  }
+
+  // ring outs
+  if(!P.fall && Math.hypot(P.x-A.x,P.y-A.y)>R+P.r*.2){ P.fall=.6; spin-=25; dbg.ring++; flash=.5; shake=.35; pop(A.x,A.y-R*.2,T[lang].ringout,'#ff5470',20); combo=0; comboT=0; }
+  if(P.fall){ P.fall-=dt; if(P.fall<=0){ P.fall=0; P.x=A.x; P.y=A.y; P.vx=P.vy=0; burst(P.x,P.y,'#ffcf4a',24); if(spin<=0) return end(); } }
+  for(const f of foes){
+    if(f.drop>0) continue;
+    if(!f.fall && Math.hypot(f.x-A.x,f.y-A.y)>R+f.r*.2){ f.fall=.5; ko(f); }
+    else if(f.fall){ f.fall-=dt; if(f.fall<=0) f.dead=true; }
+  }
+  foes=foes.filter(f=>!f.dead);
+
+  // fx
+  for(const p of sparks){ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=.94; p.vy*=.94; p.l-=dt; }
+  sparks=sparks.filter(p=>p.l>0);
+  for(const p of pops){ p.y-=34*dt; p.l-=dt*.8; }
+  pops=pops.filter(p=>p.l>0);
+  for(const r of rings){ r.t+=dt; }
+  rings=rings.filter(r=>r.t<.5);
+  shake=Math.max(0,shake-dt); flash=Math.max(0,flash-dt*1.5);
+  spin=Math.min(100,spin);
+  $('score').textContent=Math.floor(score);
+  $('sub').textContent = (combo>1?`x${combo} chain`+(lang==='ar'?'':''):'') + (pot?`  🪙 ${pot}`:'');
+}
+
+function collide(a,b){
+  const dx=b.x-a.x, dy=b.y-a.y, d=Math.hypot(dx,dy), min=a.r+b.r;
+  if(d>=min||d===0) return;
+  const nx=dx/d, ny=dy/d, ov=min-d;
+  const ma=a===P&&oilT>0?a.m*3:a.m, mb=b.m;
+  a.x-=nx*ov*mb/(ma+mb); a.y-=ny*ov*mb/(ma+mb); b.x+=nx*ov*ma/(ma+mb); b.y+=ny*ov*ma/(ma+mb);
+  const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(rv>0) return;
+  const e=1.25, j=-(1+e)*rv/(1/ma+1/mb);
+  let ja=j/ma, jb=j/mb;
+  const s=A.s, imp=-rv/s;
+  if(a===P){
+    if(P.dash>0){ jb*=1.9; ja*=.5; }
+    b.vx+=nx*jb; b.vy+=ny*jb; a.vx-=nx*ja; a.vy-=ny*ja;
+    b.stun=.35+imp*.0012; b.hit=now;
+    // spin damage to player
+    const dmg = oilT>0 ? 0 : Math.min(18, imp*.018*Math.sqrt(mb)*(P.dash>0?.35:1));
+    spin-=dmg; dbg.dmg+=dmg; if(dmg>4){ flash=Math.min(.35,dmg*.02); shake=.15; }
+    if(b.kind==='boss' && P.dash>0 && imp>250){ b.hp--; pop(b.x,b.y-b.r,'💥','#fff',26); if(b.hp<=0 && !b.fall){ b.fall=.6; ko(b); } }
+    const pts=Math.round((5+imp*.03)*mult()); score+=pts; if(imp>220) pop(b.x,b.y-b.r,'+'+pts,'#fff',14);
+    burst((a.x+b.x)/2,(a.y+b.y)/2,'#ffffff',Math.min(16,4+imp/40),160);
+    rings.push({x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:0});
+  } else {
+    a.vx-=nx*ja; a.vy-=ny*ja; b.vx+=nx*jb; b.vy+=ny*jb;
+    // a foe hit by a recently-hit foe counts as a pinball chain
+    if(now-a.hit<1.2) { b.hit=now; b.bank=true; b.stun=.3; } else if(now-b.hit<1.2){ a.hit=now; a.bank=true; a.stun=.3; }
+    if(imp>150) burst((a.x+b.x)/2,(a.y+b.y)/2,'#9cc8ff',6,120);
+  }
+}
+
+function ko(f){
+  const k=KIND[f.kind];
+  const byPlayer = now-f.hit<2.2;
+  combo = byPlayer ? Math.min(8,combo+1) : combo;
+  comboT = 3;
+  bestCombo=Math.max(bestCombo,combo);
+  let pts=Math.round(k.pts*mult()*(1+.1*(night-1))*(byPlayer?1:.4));
+  let label=T[lang].ko;
+  if(f.bank){ pts=Math.round(pts*1.5); label=T[lang].bank; }
+  if(f.kind==='boss'){ label=T[lang].bossko; shake=.6; burst(f.x,f.y,'#ffd54a',60,320); spin=Math.min(100,spin+30); }
+  score+=pts; kos++;
+  pop(f.x,f.y,`${label} +${pts}`,f.kind==='boss'?'#ffd54a':'#ffcf4a',f.kind==='boss'?26:18);
+  if(combo>1) pop(f.x,f.y+22,`x${combo}`,'#7dffc4',22);
+  burst(f.x,f.y,k.col,26,260); shake=Math.max(shake,.18);
+  // knocked foes sometimes drop gelt
+  if(Math.random()<.35) spawnItem('gelt',f.x,f.y);
+}
+
+function spawnItem(k,x,y){
+  if(x==null){ const a=Math.random()*7, r=A.R*(.15+Math.random()*.55); x=A.x+Math.cos(a)*r; y=A.y+Math.sin(a)*r; }
+  else { const d=Math.hypot(x-A.x,y-A.y), m=A.R*.7; if(d>m){ x=A.x+(x-A.x)/d*m; y=A.y+(y-A.y)/d*m; } }
+  items.push({k,x,y,l:k==='gelt'?8:10,b:0});
+}
+function grab(it){
+  dbg[it.k]=(dbg[it.k]||0)+1;
+  const s=A.s;
+  if(it.k==='gelt'){ const v=10*mult(); pot+=v; score+=v; pop(it.x,it.y,'🪙 +'+v,'#ffcf4a',15); burst(it.x,it.y,'#ffcf4a',8,100); }
+  if(it.k==='donut'){ spin=Math.min(100,spin+30); pop(it.x,it.y,T[lang].donut+' 🍩','#ffb3d0',18); burst(it.x,it.y,'#ffb3d0',14); }
+  if(it.k==='oil'){ oilT=8; spin=Math.min(100,spin+10); banner(T[lang].oil,1200); burst(it.x,it.y,'#c7e86a',20); }
+  if(it.k==='spark'){
+    pop(it.x,it.y,T[lang].spark,'#fff',24); shake=.3; flash=.15;
+    rings.push({x:P.x,y:P.y,t:0,big:true});
+    for(const f of foes){ if(f.fall||f.drop>0) continue; const dx=f.x-P.x, dy=f.y-P.y, d=Math.hypot(dx,dy)||1; if(d<A.R*1.1){ const v=520*s*(1-d/(A.R*1.6))/Math.sqrt(f.m); f.vx+=dx/d*v; f.vy+=dy/d*v; f.stun=.9; f.hit=now; } }
+    burst(P.x,P.y,'#fff',40,380);
+  }
+}
+
+function clearNight(){
+  phase='clear'; phaseT=2.6;
+  const L=LET[(Math.random()*4)|0], f={N:.5,G:2,H:1,S:.25}[L];
+  const bonus=Math.round(pot*f)+Math.round(spin)*5+150*night;
+  score+=bonus; spin=Math.min(100,spin+15);
+  if(night<=8) lit=night; else lit=8;
+  const extra = night===8 ? `<br>${T[lang].all8}` : '';
+  banner(`${T[lang].clear} +${bonus}<small>${GLYPH[L]} · ${T[lang].letters[L]}</small>${extra}`,2300);
+  burst(A.x,A.y-A.R*1.1,'#ffcf4a',30,200);
+  items=items.filter(i=>i.k!=='gelt');
+}
+
+// ---------- drawing ----------
+function draw(){
+  ctx.save();
+  if(shake) ctx.translate((Math.random()-.5)*14*shake,(Math.random()-.5)*14*shake);
+  const tt=performance.now()/1000;
+  // room: night window + warm glow
+  const bg=ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#0b1638'); bg.addColorStop(1,'#1a2c63');
+  ctx.fillStyle=bg; ctx.fillRect(-20,-20,W+40,H+40);
+  // snow
+  ctx.fillStyle='#ffffff55';
+  for(let i=0;i<50;i++){ const x=(i*97.3+Math.sin(tt*.5+i)*20)%W, y=(i*53+tt*(18+i%5*6))%H; ctx.beginPath(); ctx.arc(x,y,1+(i%3)*.6,0,7); ctx.fill(); }
+  // glow behind menorah
+  const gl=ctx.createRadialGradient(W/2,H*.15,10,W/2,H*.15,W*.6); gl.addColorStop(0,`rgba(255,180,60,${.12+.03*lit})`); gl.addColorStop(1,'rgba(255,180,60,0)');
+  ctx.fillStyle=gl; ctx.fillRect(0,0,W,H*.5);
+  drawMenorah();
+  drawSpinBar();
+  // table
+  const {x:cx,y:cy,R}=A;
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(cx+8,cy+14,R*1.06,R*1.06,0,0,7); ctx.fill();
+  const wood=ctx.createRadialGradient(cx-R*.3,cy-R*.3,R*.1,cx,cy,R*1.05); wood.addColorStop(0,'#8a5a32'); wood.addColorStop(1,'#4b2c14');
+  ctx.fillStyle=wood; ctx.beginPath(); ctx.arc(cx,cy,R*1.04,0,7); ctx.fill();
+  // tablecloth
+  const cloth=ctx.createRadialGradient(cx,cy,R*.1,cx,cy,R); cloth.addColorStop(0,'#2f6fe0'); cloth.addColorStop(1,'#1c49a8');
+  ctx.fillStyle=cloth; ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.fill();
+  ctx.strokeStyle='#ffffffcc'; ctx.lineWidth=2.5*A.s; ctx.beginPath(); ctx.arc(cx,cy,R*.93,0,7); ctx.stroke();
+  ctx.setLineDash([6*A.s,8*A.s]); ctx.beginPath(); ctx.arc(cx,cy,R*.88,0,7); ctx.stroke(); ctx.setLineDash([]);
+  // six-pointed star motif in the middle (decor)
+  ctx.strokeStyle='#ffffff22'; ctx.lineWidth=3*A.s;
+  for(const o of [0,Math.PI/3]){ ctx.beginPath(); for(let i=0;i<4;i++){ const a=o+i*2*Math.PI/3-Math.PI/2; const x=cx+Math.cos(a)*R*.35, y=cy+Math.sin(a)*R*.35; i?ctx.lineTo(x,y):ctx.moveTo(x,y); } ctx.stroke(); }
+  // edge danger glow
+  ctx.strokeStyle=`rgba(255,84,112,${.25+.15*Math.sin(tt*4)})`; ctx.lineWidth=4*A.s; ctx.beginPath(); ctx.arc(cx,cy,R-2*A.s,0,7); ctx.stroke();
+  // items
+  for(const it of items){
+    const bob=Math.sin(it.b*5)*3*A.s, blink = it.l<2 && Math.floor(it.l*8)%2;
+    if(blink) continue;
+    ctx.font=`${(it.k==='gelt'?22:28)*A.s}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+    if(it.k!=='gelt'){ ctx.fillStyle='#ffffff22'; ctx.beginPath(); ctx.arc(it.x,it.y+bob,18*A.s,0,7); ctx.fill(); }
+    ctx.fillText({gelt:'🪙',donut:'🍩',oil:'🫒',spark:'✨'}[it.k],it.x,it.y+bob);
+  }
+  // shock rings
+  for(const r of rings){ ctx.strokeStyle=`rgba(255,255,255,${1-r.t*2})`; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(r.x,r.y,(r.big?A.R*1.2:30*A.s)*r.t*2,0,7); ctx.stroke(); }
+  // zip/boss aim telegraphs
+  for(const f of foes){ if(f.mode==='aim' && !f.fall && f.drop<=0){ ctx.strokeStyle=`rgba(255,84,112,${.4+.4*Math.sin(tt*30)})`; ctx.lineWidth=3*A.s; ctx.setLineDash([8,6]); ctx.beginPath(); ctx.moveTo(f.x,f.y); ctx.lineTo(f.x+f.cx*A.R*1.2,f.y+f.cy*A.R*1.2); ctx.stroke(); ctx.setLineDash([]); } }
+  // dreidels
+  for(const f of foes) drawDreidel(f,KIND[f.kind].col,KIND[f.kind].col2);
+  if(state!=='start') drawDreidel(P,'#ffe27a','#c98a00',true);
+  // stick
+  if(stick.on && state==='play'){ ctx.strokeStyle='#ffffff44'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(stick.sx,stick.sy,55,0,7); ctx.stroke(); const dx=stick.x-stick.sx, dy=stick.y-stick.sy, d=Math.hypot(dx,dy), m=Math.min(d,55)/(d||1); ctx.fillStyle='#ffffff55'; ctx.beginPath(); ctx.arc(stick.sx+dx*m,stick.sy+dy*m,18,0,7); ctx.fill(); }
+  // fx
+  for(const p of sparks){ ctx.globalAlpha=Math.max(0,p.l*1.6); ctx.fillStyle=p.c; ctx.fillRect(p.x-2,p.y-2,4,4); }
+  ctx.globalAlpha=1; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(const p of pops){ ctx.globalAlpha=Math.min(1,p.l*1.6); ctx.font=`900 ${p.s}px system-ui`; ctx.lineWidth=4; ctx.strokeStyle='#000'; ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.c; ctx.fillText(p.txt,p.x,p.y); }
+  ctx.globalAlpha=1;
+  if(oilT>0){ ctx.fillStyle=`rgba(199,232,106,${.05+.04*Math.sin(tt*10)})`; ctx.fillRect(0,0,W,H); }
+  if(flash){ ctx.fillStyle=`rgba(255,84,112,${flash})`; ctx.fillRect(0,0,W,H); }
+  ctx.restore();
+}
+function drawDreidel(e,c1,c2,isP){
+  let sc=1, alpha=1;
+  if(e.drop>0){ sc=1+e.drop*2; alpha=1-e.drop*1.6; }
+  if(e.fall){ sc=Math.max(.05,e.fall/.6); alpha=sc; }
+  const r=e.r*sc;
+  const wob = isP ? (1-spin/100)*r*.35 : (e.stun>0?r*.25:r*.08);
+  const t=performance.now()/1000, wx=Math.cos(t*7+e.ang*.1)*wob, wy=Math.sin(t*7+e.ang*.1)*wob;
+  ctx.save(); ctx.globalAlpha=Math.max(0,alpha);
+  // shadow
+  ctx.fillStyle='rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(e.x+4,e.y+6,r*1.05,r*.9,0,0,7); ctx.fill();
+  // aura
+  if(isP && oilT>0){ ctx.fillStyle=`rgba(199,232,106,${.35+.15*Math.sin(t*12)})`; ctx.beginPath(); ctx.arc(e.x,e.y,r*1.6,0,7); ctx.fill(); }
+  if(isP && P.dash>0){ ctx.fillStyle='rgba(255,207,74,.35)'; ctx.beginPath(); ctx.arc(e.x-P.vx*.04,e.y-P.vy*.04,r*1.3,0,7); ctx.fill(); }
+  if(e.kind==='boss'){ ctx.fillStyle=`rgba(255,213,74,${.2+.1*Math.sin(t*6)})`; ctx.beginPath(); ctx.arc(e.x,e.y,r*1.4,0,7); ctx.fill(); }
+  ctx.translate(e.x+wx,e.y+wy); ctx.rotate(e.ang);
+  // spin blur ring
+  ctx.strokeStyle=c1+'55'; ctx.lineWidth=r*.25; ctx.beginPath(); ctx.arc(0,0,r*1.05,0,7); ctx.stroke();
+  // body: rounded square, top view
+  const h=r*.82;
+  ctx.fillStyle=c2; rr(-h-2,-h-2,2*h+4,2*h+4,r*.35); ctx.fill();
+  const g=ctx.createLinearGradient(-h,-h,h,h); g.addColorStop(0,'#ffffff'); g.addColorStop(.25,c1); g.addColorStop(1,c2);
+  ctx.fillStyle=g; rr(-h,-h,2*h,2*h,r*.3); ctx.fill();
+  // letters on the four faces
+  ctx.fillStyle=c2; ctx.font=`900 ${r*.5}px "Times New Roman",serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ['נ','ג','ה','ש'].forEach((L,i)=>{ ctx.save(); ctx.rotate(i*Math.PI/2); ctx.fillText(L,0,-h*.58); ctx.restore(); });
+  // handle
+  ctx.fillStyle=c2; ctx.beginPath(); ctx.arc(0,0,r*.26,0,7); ctx.fill();
+  ctx.fillStyle='#ffffffaa'; ctx.beginPath(); ctx.arc(-r*.07,-r*.07,r*.1,0,7); ctx.fill();
+  ctx.restore();
+  // boss hp pips / crown
+  if(e.kind==='boss' && !e.fall && e.drop<=0){
+    ctx.font=`${r*.7}px serif`; ctx.textAlign='center'; ctx.fillText('👑',e.x,e.y-r*1.35);
+    for(let i=0;i<6;i++){ ctx.fillStyle=i<e.hp?'#ff5470':'#ffffff33'; ctx.fillRect(e.x-r+i*(2*r/6)+2,e.y+r*1.25,2*r/6-4,5); }
+  }
+}
+function drawMenorah(){
+  const top=Math.max(50,(H*.09))+ (window.visualViewport?0:0), w=Math.min(W*.62,300), x0=W/2-w/2, base=top+40;
+  ctx.save();
+  ctx.strokeStyle='#e7b84a'; ctx.lineWidth=4; ctx.lineCap='round';
+  // arms
+  for(let i=0;i<4;i++){ const dx=(i+1)*w/9; ctx.beginPath(); ctx.moveTo(W/2-dx,base-24); ctx.quadraticCurveTo(W/2-dx,base,W/2,base+2); ctx.quadraticCurveTo(W/2+dx,base,W/2+dx,base-24); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(W/2,base-30); ctx.lineTo(W/2,base+18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(W/2-18,base+20); ctx.lineTo(W/2+18,base+20); ctx.stroke();
+  // candles: 8 + shamash in the middle (taller)
+  const t=performance.now()/1000;
+  const xs=[]; for(let i=4;i>=1;i--) xs.push(W/2-i*w/9); xs.push(W/2); for(let i=1;i<=4;i++) xs.push(W/2+i*w/9);
+  // lighting order: right to left from the viewer is traditional; we fill from the right
+  xs.forEach((x,i)=>{
+    const sham=i===4, y=sham?base-46:base-38, h=sham?16:14;
+    const slot = sham ? -1 : (i<4 ? 8-i : 8-(i-1)); // rightmost slot = 1
+    const on = sham || (slot<=lit);
+    ctx.fillStyle=sham?'#ffffff':'#9cc8ff'; ctx.fillRect(x-3,y,6,h);
+    if(on){ const fl=1+.15*Math.sin(t*13+i*2); ctx.fillStyle='rgba(255,180,60,.35)'; ctx.beginPath(); ctx.arc(x,y-6,10*fl,0,7); ctx.fill(); ctx.fillStyle='#ffcf4a'; ctx.beginPath(); ctx.ellipse(x,y-6,3.5*fl,6.5*fl,0,0,7); ctx.fill(); ctx.fillStyle='#fff7d0'; ctx.beginPath(); ctx.ellipse(x,y-4,1.6,3,0,0,7); ctx.fill(); }
+  });
+  ctx.restore();
+}
+function drawSpinBar(){
+  if(state==='start') return;
+  const w=Math.min(W*.6,260), x=W/2-w/2, y=Math.max(50,H*.09)+68;
+  ctx.fillStyle='#00000066'; rr(x-2,y-2,w+4,14,7); ctx.fill();
+  const c = oilT>0 ? '#c7e86a' : spin<25 ? '#ff5470' : spin<50 ? '#ffb400' : '#7dffc4';
+  ctx.fillStyle=c; rr(x,y,Math.max(0,w*spin/100),10,5); ctx.fill();
+  ctx.font='700 11px system-ui'; ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillText(lang==='ar'?'اللفّ':'SPIN',W/2,y+13);
+}
+function rr(x,y,w,h,r){ r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+
+function loop(ts){
+  const dt=Math.min(0.05,(ts-last)/1000||0); last=ts;
+  if(state==='play') update(dt);
+  else if(P){ P.ang+=dt*6; for(const f of foes) f.ang+=dt*8; }
+  draw(); requestAnimationFrame(loop);
+}
+
+function start(){ reset(); state='play'; $('start').classList.add('hide'); $('over').classList.add('hide'); $('hud').style.display='flex'; }
+function end(){
+  if(state!=='play') return;
+  state='over'; stick.on=false; const s=Math.floor(score);
+  if(s>best){ best=s; try{localStorage.setItem('dreidel_best',best)}catch(e){} }
+  $('final').textContent=s; $('best').textContent=best;
+  $('sNight').textContent=lit; $('sKo').textContent=kos; $('sCombo').textContent='x'+bestCombo;
+  const L=T[lang].lines; $('line').textContent=L[Math.min(L.length-1,Math.floor(s/10000))];
+  $('banner').classList.remove('on');
+  if(window.DD) DD.show($('lb'),'dreidel',s);
+  $('over').classList.remove('hide'); $('hud').style.display='none';
+}
+$('play').onclick=start; $('again').onclick=start;
+$('share').onclick=async()=>{
+  const text=T[lang].shareText(Math.floor(score),lit), url=location.href;
+  try{ if(navigator.share){ await navigator.share({title:'Dreidel Duel',text,url}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text+' '+url); $('share').textContent=T[lang].shared; }catch(e){}
+};
+// test hooks
+window.__dreidelSkip=n=>{ night=n; foes=[]; queue=[]; beginNight(); };
+window.__dreidel=()=>({dbg,state,score:Math.floor(score),spin,night,lit,combo,kos,phase,oilT,foes:foes.map(f=>({kind:f.kind,x:f.x,y:f.y,fall:f.fall,drop:f.drop})),items:items.map(i=>({k:i.k,x:i.x,y:i.y})),P:P&&{x:P.x,y:P.y},A});
+resize(); state='start'; requestAnimationFrame(loop);
+})();
+</script>
+<script src="../lb.js"></script>
+</body>
+</html>
