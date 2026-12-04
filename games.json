@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-04",
+    "slug": "2026-12-04-rooftop",
+    "title": "Rooftop Gallop",
+    "title_ar": "ركض السطوح",
+    "emoji": "🐎",
+    "trend": "Sinterklaas eve (pakjesavond), the Dutch presents night, is Sat 5 Dec",
+    "trend_ar": "ليلة سينتركلاس (ليلة الهدايا الهولندية) السبت ٥ ديسمبر",
+    "pitch": "Gallop the canal-house rooftops, leap the canals and drop every present down the right chimney.",
+    "pitch_ar": "اركض فوق سطوح بيوت القنوات، نطّ فوق الماي ونزّل كل هدية بالمدخنة الصح.",
+    "source": "https://www.remitly.com/blog/lifestyle-culture/sinterklaas-eve-how-the-netherlands-celebrates-pakjesavond/",
+    "colors": [
+      "#e3263b",
+      "#101a3d"
+    ],
+    "thumb": "2026-12-04-rooftop/thumb.svg",
+    "lb": "rooftop"
+  },
+  {
     "date": "2026-12-03",
     "slug": "2026-12-03-dreidel",
     "title": "Dreidel Duel",
