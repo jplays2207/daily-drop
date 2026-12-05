@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-05",
+    "slug": "2026-12-05-krampus",
+    "title": "Krampus Night",
+    "title_ar": "ليلة كرامبوس",
+    "emoji": "😈",
+    "trend": "Krampusnacht: Krampus runs across Austria and the Alps on 5 Dec",
+    "trend_ar": "ليلة كرامبوس: مواكب كرامبوس في النمسا وجبال الألب ٥ ديسمبر",
+    "pitch": "Grab the gingerbread through the snowy village lanes, ring the bell and chase the Krampus back up the mountain.",
+    "pitch_ar": "اجمع كعك الزنجبيل بشوارع القرية الثلجية، دق الجرس وطارد كرامبوس لين يرجع للجبل.",
+    "source": "https://www.im-salzkammergut.at/events/hallstatt/krampus-run-in-hallstatt-2026/",
+    "colors": [
+      "#e0312b",
+      "#0e1a2b"
+    ],
+    "thumb": "2026-12-05-krampus/thumb.svg",
+    "lb": "krampus"
+  },
+  {
     "date": "2026-12-04",
     "slug": "2026-12-04-rooftop",
     "title": "Rooftop Gallop",
