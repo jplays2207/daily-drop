@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-06",
+    "slug": "2026-12-06-firebeak",
+    "title": "Firebeak",
+    "title_ar": "المنقار الناري",
+    "emoji": "🐦",
+    "trend": "Hornbill Festival, Nagaland's 'festival of festivals', runs 1–10 Dec in Kisama near Kohima",
+    "trend_ar": "مهرجان طائر البوقير في ناغالاند بالهند، \"مهرجان المهرجانات\"، من ١ إلى ١٠ ديسمبر",
+    "pitch": "Fly the great hornbill, spit king-chilli fire at the storm spirits, catch the figs and beat the Monsoon King.",
+    "pitch_ar": "طِر بالبوقير الكبير، ارمِ نار الفلفل الملكي على أرواح العاصفة، اجمع التين واغلب ملك المونسون.",
+    "source": "https://newsonair.gov.in/nagaland-27th-hornbill-festival-begins-at-naga-heritage-village-kohima/",
+    "colors": [
+      "#ff5a1f",
+      "#0f2a22"
+    ],
+    "thumb": "2026-12-06-firebeak/thumb.svg",
+    "lb": "firebeak"
+  },
+  {
     "date": "2026-12-05",
     "slug": "2026-12-05-krampus",
     "title": "Krampus Night",

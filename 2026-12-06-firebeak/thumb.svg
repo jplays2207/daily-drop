@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a6b"/><stop offset=".75" stop-color="#ff9a5a"/></linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".8"><circle cx="40" cy="40" r="1.6"/><circle cx="120" cy="22" r="1.2"/><circle cx="350" cy="30" r="1.6"/><circle cx="300" cy="80" r="1.1"/><circle cx="70" cy="110" r="1.2"/></g>
+  <!-- background fireworks -->
+  <g stroke="#ffc83d" stroke-width="3" stroke-linecap="round" opacity=".85">
+    <path d="M330 120 l0 -22 M330 120 l16 -16 M330 120 l22 0 M330 120 l16 16 M330 120 l-16 -16 M330 120 l-22 0 M330 120 l-16 16 M330 120 l0 22"/>
+  </g>
+  <g stroke="#ff5a8a" stroke-width="3" stroke-linecap="round" opacity=".8">
+    <path d="M60 170 l0 -16 M60 170 l12 -12 M60 170 l16 0 M60 170 l12 12 M60 170 l-12 -12 M60 170 l-16 0 M60 170 l-12 12"/>
+  </g>
+  <!-- Naga hills -->
+  <path d="M0 300 Q60 270 120 290 T240 285 T400 280 V400 H0Z" fill="#5a3a5e"/>
+  <path d="M0 335 Q80 310 160 330 T320 322 T400 330 V400 H0Z" fill="#3d2747"/>
+  <path d="M0 370 Q90 352 200 366 T400 360 V400 H0Z" fill="#261830"/>
+  <g fill="#ffc83d"><circle cx="40" cy="364" r="4"/><circle cx="110" cy="360" r="4" fill="#6fd18a"/><circle cx="180" cy="364" r="4" fill="#ff5a1f"/><circle cx="250" cy="362" r="4"/><circle cx="320" cy="361" r="4" fill="#ff5a8a"/><circle cx="380" cy="360" r="4" fill="#6fd18a"/></g>
+  <!-- thunder cloud enemy -->
+  <g>
+    <circle cx="170" cy="78" r="30" fill="#4a5488"/><circle cx="215" cy="70" r="38" fill="#4a5488"/><circle cx="258" cy="80" r="28" fill="#4a5488"/>
+    <ellipse cx="214" cy="100" rx="66" ry="14" fill="#2b3258"/>
+    <path d="M188 40 l10 -22 l10 18 l8 -24 l8 24 l10 -18 l10 22z" fill="#ffe95a"/>
+    <circle cx="202" cy="72" r="5" fill="#1b1b2e"/><circle cx="228" cy="72" r="5" fill="#1b1b2e"/>
+    <path d="M192 60 l14 6 M238 60 l-14 6" stroke="#1b1b2e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M215 112 l-8 14 l9 2 l-6 16" stroke="#ffe95a" stroke-width="4" fill="none" stroke-linejoin="round"/>
+  </g>
+  <!-- fire shots -->
+  <g fill="#ff5a1f"><ellipse cx="200" cy="170" rx="6" ry="14"/><ellipse cx="176" cy="196" rx="6" ry="14" transform="rotate(-12 176 196)"/><ellipse cx="224" cy="196" rx="6" ry="14" transform="rotate(12 224 196)"/></g>
+  <g fill="#ffe08a"><ellipse cx="200" cy="166" rx="2.5" ry="7"/><ellipse cx="176" cy="192" rx="2.5" ry="7" transform="rotate(-12 176 192)"/><ellipse cx="224" cy="192" rx="2.5" ry="7" transform="rotate(12 224 192)"/></g>
+  <!-- figs -->
+  <g><ellipse cx="92" cy="232" rx="13" ry="15" fill="#b2477f"/><rect x="90" y="214" width="4" height="8" fill="#4c8a3c"/>
+     <ellipse cx="318" cy="250" rx="13" ry="15" fill="#b2477f"/><rect x="316" y="232" width="4" height="8" fill="#4c8a3c"/></g>
+  <!-- hornbill -->
+  <g transform="translate(200 288) scale(2.4)">
+    <circle cx="0" cy="-12" r="26" fill="url(#glow)"/>
+    <path d="M-8 10 L-11 34 L11 34 L8 10Z" fill="#f4f1e8"/><rect x="-10.4" y="23" width="20.8" height="5" fill="#161616"/>
+    <path d="M6 -2 Q30 -20 46 -14 L42 -4 Q24 8 6 12Z" fill="#161616"/>
+    <path d="M-6 -2 Q-30 -20 -46 -14 L-42 -4 Q-24 8 -6 12Z" fill="#161616"/>
+    <path d="M20 4 Q30 -6 42 -8 L40 -4 Q28 6 20 9Z" fill="#f4f1e8"/>
+    <path d="M-20 4 Q-30 -6 -42 -8 L-40 -4 Q-28 6 -20 9Z" fill="#f4f1e8"/>
+    <ellipse cx="0" cy="4" rx="10" ry="16" fill="#1d1d1d"/>
+    <ellipse cx="0" cy="12" rx="7" ry="6" fill="#f4f1e8"/>
+    <ellipse cx="0" cy="-12" rx="7" ry="8" fill="#f2e6a6"/>
+    <ellipse cx="0" cy="-15" rx="6" ry="4" fill="#1d1d1d"/>
+    <path d="M-4 -18 Q0 -42 2 -44 Q3 -30 4 -18Z" fill="#ff7a2a"/>
+    <path d="M-5 -20 Q-7 -32 -1 -36 Q1 -26 1 -20Z" fill="#ff3d1f"/>
+    <circle cx="-3.5" cy="-14" r="1.8" fill="#fff"/><circle cx="3.5" cy="-14" r="1.8" fill="#fff"/>
+    <circle cx="-3.5" cy="-14" r=".9" fill="#b3261e"/><circle cx="3.5" cy="-14" r=".9" fill="#b3261e"/>
+  </g>
+  <text x="200" y="392" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="30" fill="#fff" stroke="#ff5a1f" stroke-width="1.5" letter-spacing="2">FIREBEAK</text>
+</svg>
