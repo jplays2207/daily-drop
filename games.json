@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-07",
+    "slug": "2026-12-07-velitas",
+    "title": "Velitas",
+    "title_ar": "ليلة الشموع",
+    "emoji": "🏮",
+    "trend": "Día de las Velitas: on the night of 7 Dec, Colombia lights candles and paper lanterns on every sidewalk",
+    "trend_ar": "ليلة الشموع الصغيرة: ليلة ٧ ديسمبر تضوي كولومبيا الشموع والفوانيس الورق على كل رصيف",
+    "pitch": "One match per night: light one paper lantern and chain the glow across the whole street before the December wind blows it out.",
+    "pitch_ar": "عود كبريت واحد كل ليلة: ولّع فانوس واحد وخلّ النور يمشي بالسلسلة على الشارع كله قبل ما تطفيه ريح ديسمبر.",
+    "source": "https://www.eluniversal.com.co/colombia/2026/12/02/dia-de-las-velitas-en-colombia-lo-que-debe-saber-sobre-la-fecha/",
+    "colors": [
+      "#ffb43a",
+      "#140d33"
+    ],
+    "thumb": "2026-12-07-velitas/thumb.svg",
+    "lb": "velitas"
+  },
+  {
     "date": "2026-12-06",
     "slug": "2026-12-06-firebeak",
     "title": "Firebeak",
