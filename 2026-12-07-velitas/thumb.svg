@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1150"/><stop offset=".65" stop-color="#6a2f78"/><stop offset="1" stop-color="#ff8a5a"/></linearGradient>
+    <radialGradient id="g"><stop offset="0" stop-color="#fff1c0" stop-opacity=".9"/><stop offset=".5" stop-color="#ffb43a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb43a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gp"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#ff7ad1" stop-opacity=".4"/><stop offset="1" stop-color="#ff7ad1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="gg"><stop offset="0" stop-color="#fff" stop-opacity=".8"/><stop offset=".5" stop-color="#4fe08a" stop-opacity=".4"/><stop offset="1" stop-color="#4fe08a" stop-opacity="0"/></radialGradient>
+    <g id="L"><rect x="-10" y="-26" width="20" height="6" fill="#3a2010"/><rect x="-10" y="20" width="20" height="6" fill="#3a2010"/><line x1="0" y1="-26" x2="0" y2="-34" stroke="#3a2010" stroke-width="2"/></g>
+  </defs>
+  <rect width="400" height="400" rx="28" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".8"><circle cx="40" cy="40" r="1.6"/><circle cx="120" cy="22" r="1.2"/><circle cx="210" cy="50" r="1.4"/><circle cx="270" cy="18" r="1.2"/><circle cx="90" cy="95" r="1"/><circle cx="360" cy="110" r="1.3"/></g>
+  <circle cx="330" cy="58" r="22" fill="#fff3d0"/><circle cx="341" cy="52" r="20" fill="#1c1150"/>
+  <!-- chain glows -->
+  <circle cx="110" cy="170" r="70" fill="url(#g)"/>
+  <circle cx="200" cy="130" r="64" fill="url(#gp)"/>
+  <circle cx="285" cy="185" r="66" fill="url(#gg)"/>
+  <path d="M110 170 Q150 130 200 130 Q250 140 285 185" stroke="#fff3c0" stroke-width="3" stroke-dasharray="6 7" fill="none" opacity=".8"/>
+  <!-- lanterns -->
+  <g transform="translate(110 170)"><use href="#L"/><ellipse rx="18" ry="22" fill="#ffd23f"/><ellipse rx="7" ry="22" fill="none" stroke="#fff8" stroke-width="1.5"/><ellipse rx="8" ry="10" cy="4" fill="#fff6d0"/></g>
+  <g transform="translate(200 130)"><use href="#L"/><ellipse rx="18" ry="22" fill="#ff7ad1"/><ellipse rx="7" ry="22" fill="none" stroke="#fff8" stroke-width="1.5"/><ellipse rx="8" ry="10" cy="4" fill="#ffe6f6"/></g>
+  <g transform="translate(285 185)"><use href="#L"/><ellipse rx="18" ry="22" fill="#4fe08a"/><ellipse rx="7" ry="22" fill="none" stroke="#fff8" stroke-width="1.5"/><ellipse rx="8" ry="10" cy="4" fill="#e6ffef"/></g>
+  <g transform="translate(345 245) scale(.8)"><use href="#L"/><ellipse rx="18" ry="22" fill="#16365a"/><ellipse rx="7" ry="22" fill="none" stroke="#fff4" stroke-width="1.5"/></g>
+  <g transform="translate(55 245) scale(.8)"><use href="#L"/><ellipse rx="18" ry="22" fill="#5a1a24"/><ellipse rx="7" ry="22" fill="none" stroke="#fff4" stroke-width="1.5"/></g>
+  <!-- match -->
+  <g transform="translate(70 110) rotate(-30)"><rect x="-2.5" y="0" width="5" height="44" rx="2" fill="#e8c48a"/><circle cy="0" r="5" fill="#b8321e"/><path d="M0 -26 Q10 -10 0 -2 Q-10 -10 0 -26Z" fill="#ffb43a"/><path d="M0 -16 Q4 -8 0 -3 Q-4 -8 0 -16Z" fill="#fff6c0"/></g>
+  <!-- houses -->
+  <g>
+    <rect x="0" y="262" width="90" height="98" fill="#c99a3a"/><path d="M-6 262 L45 246 L96 262Z" fill="#8a3a2a"/>
+    <rect x="90" y="270" width="80" height="90" fill="#c05a6a"/><path d="M84 270 L130 254 L176 270Z" fill="#8a3a2a"/>
+    <rect x="170" y="258" width="95" height="102" fill="#3e9e94"/><path d="M164 258 L217 240 L271 258Z" fill="#8a3a2a"/>
+    <rect x="265" y="268" width="75" height="92" fill="#5a78c8"/><path d="M259 268 L302 252 L346 268Z" fill="#8a3a2a"/>
+    <rect x="340" y="262" width="60" height="98" fill="#c07a3a"/><path d="M334 262 L370 248 L406 262Z" fill="#8a3a2a"/>
+    <g fill="#ffd27a" stroke="#3a1a10" stroke-width="2"><rect x="20" y="280" width="14" height="20"/><rect x="56" y="280" width="14" height="20"/><rect x="110" y="288" width="14" height="20"/><rect x="138" y="288" width="14" height="20"/><rect x="192" y="276" width="14" height="20"/><rect x="230" y="276" width="14" height="20"/><rect x="282" y="286" width="14" height="20"/><rect x="310" y="286" width="14" height="20"/><rect x="356" y="280" width="14" height="20"/></g>
+    <rect x="184" y="300" width="68" height="4" fill="#4a2a18"/>
+    <g fill="#4a2414"><path d="M36 360 v-26 a9 9 0 0 1 18 0 v26Z"/><path d="M121 360 v-26 a9 9 0 0 1 18 0 v26Z"/><path d="M208 360 v-26 a9 9 0 0 1 18 0 v26Z"/><path d="M293 360 v-26 a9 9 0 0 1 18 0 v26Z"/></g>
+  </g>
+  <rect x="0" y="360" width="400" height="40" fill="#2a2040"/>
+  <!-- sidewalk candles -->
+  <g>
+    <g fill="#fff1d6"><rect x="27" y="364" width="7" height="14"/><rect x="77" y="364" width="7" height="14"/><rect x="127" y="364" width="7" height="14"/><rect x="177" y="364" width="7" height="14"/><rect x="227" y="364" width="7" height="14"/><rect x="277" y="364" width="7" height="14"/><rect x="327" y="364" width="7" height="14"/><rect x="377" y="364" width="7" height="14"/></g>
+    <g fill="#ffb43a"><ellipse cx="30.5" cy="358" rx="4" ry="7"/><ellipse cx="80.5" cy="358" rx="4" ry="7"/><ellipse cx="130.5" cy="358" rx="4" ry="7"/><ellipse cx="180.5" cy="358" rx="4" ry="7"/><ellipse cx="230.5" cy="358" rx="4" ry="7"/><ellipse cx="280.5" cy="358" rx="4" ry="7"/></g>
+  </g>
+  <text x="200" y="232" text-anchor="middle" font-family="system-ui,Arial,sans-serif" font-weight="900" font-size="50" fill="#fff" stroke="#ff6b3d" stroke-width="3" paint-order="stroke" letter-spacing="2">VELITAS</text>
+</svg>
