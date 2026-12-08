@@ -1,5 +1,23 @@
 [
   {
+    "date": "2026-12-08",
+    "slug": "2026-12-08-starlasso",
+    "title": "Star Lasso",
+    "title_ar": "صيد الشهب",
+    "emoji": "🌠",
+    "trend": "The Geminid meteor shower, the year's best, is building to its peak on the night of 13–14 Dec (up to 120 meteors an hour)",
+    "trend_ar": "زخّة شهب الجوزاء، أقوى زخّة بالسنة، توصل ذروتها ليلة ١٣–١٤ ديسمبر (لين ١٢٠ شهاب بالساعة)",
+    "pitch": "Be a shooting star: loop your glowing trail around stardust to lasso it, dodge the space junk and crack Phaethon, the rock the Geminids come from.",
+    "pitch_ar": "كن شهاب: لفّ ذيلك المضيء حول غبار النجوم عشان تصيده، تفادى الخردة الفضائية واكسر فايثون، الصخرة اللي منها شهب الجوزاء.",
+    "source": "https://space.com/stargazing/meteor-showers/the-geminid-meteor-shower-has-begun-what-to-expect-from-one-of-the-best-shooting-star-displays-of-2026",
+    "colors": [
+      "#6ff3ff",
+      "#070b24"
+    ],
+    "thumb": "2026-12-08-starlasso/thumb.svg",
+    "lb": "starlasso"
+  },
+  {
     "date": "2026-12-07",
     "slug": "2026-12-07-velitas",
     "title": "Velitas",
