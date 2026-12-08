@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Star Lasso · صيد الشهب</title>
+<meta name="description" content="The Geminid meteor shower is building to its peak on 13–14 Dec. Be a shooting star: loop your trail around stardust to lasso it, dodge the space junk and crack Phaethon.">
+<meta name="theme-color" content="#070b24">
+<style>
+  :root{--ink:#eef4ff;--gold:#ffd66b;--cyan:#6ff3ff;--pink:#ff6fd8;--night:#070b24;--violet:#8a6bff;--red:#ff5a6e}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--night);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100vw;height:100dvh}
+  .hud{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;font-weight:800;z-index:2}
+  .hud .score{font-size:28px;text-shadow:0 2px 0 #000;font-variant-numeric:tabular-nums;line-height:1}
+  .hud .sub{font-size:14px;color:var(--gold);min-height:18px;margin-top:2px;text-shadow:0 2px 0 #000}
+  .hud .right{text-align:end;font-size:14px;line-height:1.35;text-shadow:0 2px 0 #000}
+  .hud .pw{font-size:13px;color:var(--cyan);min-height:16px}
+  .boss{direction:ltr;position:fixed;top:calc(max(8px,env(safe-area-inset-top)) + 62px);left:50%;transform:translateX(-50%);width:min(60vw,240px);pointer-events:none;z-index:2;display:none;text-align:center;font-weight:800;font-size:12px;text-shadow:0 1px 0 #000}
+  .boss .bar{height:9px;border-radius:6px;background:#00000066;border:1px solid #ffffff44;overflow:hidden;margin-top:3px}
+  .boss .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a3d,#ff3d6e);transition:width .2s}
+  .chips{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;display:flex;gap:8px;z-index:5}
+  .playing .chips{display:none}
+  .chip{pointer-events:auto;background:#ffffff1a;border:1px solid #ffffff33;color:var(--ink);padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px;text-decoration:none;cursor:pointer;font-family:inherit}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:52px 16px 32px;background:radial-gradient(circle at 50% 25%,#2a2a7ae0,#070b24f6 72%);overflow:auto;z-index:4}
+  .screen.hide{display:none}
+  .tag{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:800}
+  h1{font-size:52px;line-height:1;margin:8px 0 4px;font-weight:900;color:#fff;text-shadow:3px 3px 0 var(--violet),6px 6px 0 #00000088;letter-spacing:.03em}
+  .ar{font-size:26px;color:var(--gold);margin-bottom:10px;font-weight:800}
+  p{max-width:350px;opacity:.93;line-height:1.45;margin:6px 0}
+  .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:12px 0;font-size:14px;text-align:start;max-width:350px}
+  .go{margin-top:14px;font-size:22px;font-weight:900;padding:14px 44px;border-radius:14px;border:0;background:linear-gradient(#9ff7ff,#4ab8ff);color:#04163a;box-shadow:0 6px 0 #1b4a8a;cursor:pointer;letter-spacing:.03em;font-family:inherit}
+  .go:active{transform:translateY(4px);box-shadow:0 2px 0 #1b4a8a}
+  .small{font-size:13px;opacity:.75;margin-top:10px}
+  .big{font-size:64px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+  .stats{display:flex;gap:16px;justify-content:center;font-size:14px;margin-top:4px}
+  .stats b{display:block;font-size:20px;color:var(--cyan)}
+  .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+  .ghost{background:transparent;border:2px solid #ffffff55;color:var(--ink);font-weight:800;padding:10px 18px;border-radius:14px;font-size:16px;cursor:pointer;text-decoration:none;font-family:inherit}
+  [dir=rtl] .legend{text-align:right}
+  .banner{position:fixed;top:34%;left:0;right:0;text-align:center;font-size:30px;font-weight:900;color:#fff;text-shadow:0 3px 0 #000;pointer-events:none;opacity:0;transition:opacity .25s;z-index:3;padding:0 12px}
+  .banner small{display:block;font-size:16px;color:var(--cyan);margin-top:4px}
+  .banner.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="hud" style="display:none">
+  <div><div class="score" id="score">0</div><div class="sub" id="sub"></div></div>
+  <div class="right"><div id="phase">Night 1</div><div id="lives">💫💫💫</div><div class="pw" id="pw"></div></div>
+</div>
+<div class="boss" id="boss"><span id="bossName">PHAETHON</span><div class="bar"><i id="bossFill"></i></div></div>
+<div class="banner" id="banner"></div>
+<div class="chips"><a class="chip" href="../" id="moreChip">🎮 <span data-t="more">More games</span></a><button class="chip" id="lang">عربي</button></div>
+
+<div class="screen" id="start">
+  <div class="tag" data-t="tag">Daily drop · 8 Dec 2026</div>
+  <h1>STAR LASSO</h1>
+  <div class="ar">صيد الشهب</div>
+  <p data-t="pitch">The Geminid meteor shower is building to its peak on 13–14 December, up to 120 shooting stars an hour. Tonight you are one of them.</p>
+  <div class="legend">
+    <span>👆 <b data-t="l1">drag = steer your star</b></span>
+    <span>➰ <b data-t="l2">cross your trail = lasso</b></span>
+    <span>✨ <b data-t="l3">more in one loop = bigger x</b></span>
+    <span>🛰️ <b data-t="l4">junk: dodge it or lasso it</b></span>
+    <span>👯 <b data-t="l5">Twins = mirror star</b></span>
+    <span>🧲 <b data-t="l6">Gravity = pulls stardust</b></span>
+    <span>🌠 <b data-t="l7">Long tail = bigger loops</b></span>
+    <span>🛡️ <b data-t="l8">Shield = one free hit</b></span>
+  </div>
+  <p class="small" data-t="how">Points only come from loops. Quick loops build a streak multiplier; grazing junk pays a near-miss bonus. Every fourth phase, Phaethon (the rock the Geminids come from) shows up: loop around it to crack it.</p>
+  <button class="go" id="play" data-t="play">Fall in</button>
+</div>
+
+<div class="screen hide" id="over">
+  <div class="tag" id="why">Your star burned out</div>
+  <div class="big" id="final">0</div>
+  <div class="stats">
+    <div><b id="sDust">0</b><span data-t="sdust">stardust</span></div>
+    <div><b id="sLoop">0</b><span data-t="sloop">best loop</span></div>
+    <div><b id="sBoss">0</b><span data-t="sboss">Phaethons</span></div>
+  </div>
+  <p id="line"></p>
+  <p class="small"><span data-t="best">Best</span>: <b id="best">0</b></p>
+  <div id="lb"></div>
+  <div class="row"><button class="go" id="again" data-t="again">Fall again</button></div>
+  <div class="row">
+    <button class="ghost" id="share" data-t="share">Share</button>
+    <a class="ghost" href="../" id="moreLink" data-t="more">More games</a>
+  </div>
+</div>
+
+<script src="../lb.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const T={
+  en:{tag:"Daily drop · 8 Dec 2026",more:"More games",
+    pitch:"The Geminid meteor shower is building to its peak on 13–14 December, up to 120 shooting stars an hour. Tonight you are one of them.",
+    l1:"drag = steer your star",l2:"cross your trail = lasso",l3:"more in one loop = bigger x",l4:"junk: dodge it or lasso it",l5:"Twins = mirror star",l6:"Gravity = pulls stardust",l7:"Long tail = bigger loops",l8:"Shield = one free hit",
+    how:"Points only come from loops. Quick loops build a streak multiplier; grazing junk pays a near-miss bonus. Every fourth phase, Phaethon (the rock the Geminids come from) shows up: loop around it to crack it.",
+    play:"Fall in",sdust:"stardust",sloop:"best loop",sboss:"Phaethons",best:"Best",again:"Fall again",share:"Share",
+    why:"Your star burned out",
+    phases:["First sparks","Satellite traffic","Debris rain","PHAETHON"],
+    phaseSub:["Draw a loop around the stardust","Lasso a satellite for a big bonus","Rocks incoming, keep moving","Loop around the rock to crack it"],
+    night:n=>`Night ${n}`,peak:n=>`Peak night ${n}!`,peakSub:"Faster sky, bigger shower",
+    cracked:"PHAETHON CRACKED!",shower:"Meteor shower bonus",
+    twin:"Twins! Castor & Pollux",grav:"Gravity!",tail:"Long tail!",shield:"Shield up",slow:"Slow sky",
+    pwn:{twin:"👯 Twins",grav:"🧲 Gravity",tail:"🌠 Long tail",slow:"⏳ Slow"},
+    hit:"Ouch!",shieldHit:"Shield saved you",near:"Close!",junk:"Junk lassoed!",wish:"Wish star!",streak:n=>`streak x${n}`,
+    loopWords:[[5,"Nice lasso!"],[9,"Star wrangler!"],[14,"Cosmic cowboy!"],[22,"WISH OVERLOAD!"]],
+    hint:"loop around me",lines:["A tiny spark. Somebody still made a wish on you.","Proper shooting star. Three people saw you and gasped.","The whole sky is filming you. Meteor main character.","Astronomers are renaming the shower after you."],
+    shared:"Copied! Send it to the group 📲",shareText:(s,l)=>`I scored ${s} on Star Lasso with a ${l}-star loop 🌠 beat me:`},
+  ar:{tag:"دروب اليوم · ٨ ديسمبر ٢٠٢٦",more:"ألعاب ثانية",
+    pitch:"زخّة شهب الجوزاء توصل ذروتها ليلة ١٣–١٤ ديسمبر، لين ١٢٠ شهاب بالساعة. والليلة أنت واحد منهم.",
+    l1:"اسحب = وجّه الشهاب",l2:"اقطع ذيلك = لاسو",l3:"أكثر داخل اللفّة = مضاعف أكبر",l4:"الخردة: تفاداها أو لفّها",l5:"التوأم = شهاب مرآة",l6:"الجاذبية = تسحب الغبار",l7:"ذيل طويل = لفّات أكبر",l8:"درع = ضربة مجانية",
+    how:"النقاط بس من اللفّات. اللفّات السريعة تبني مضاعف، واللي يمر قريب من الخردة ياخذ بونص. كل رابع مرحلة يطلع فايثون (الصخرة اللي منها شهب الجوزاء): لفّ حوله عشان تكسره.",
+    play:"انطلق",sdust:"غبار نجوم",sloop:"أكبر لفّة",sboss:"فايثون",best:"أفضل",again:"انطلق مرة ثانية",share:"شارك",
+    why:"شهابك احترق",
+    phases:["أول الشرار","زحمة أقمار صناعية","مطر صخور","فايثون"],
+    phaseSub:["لفّ حول غبار النجوم","لفّ القمر الصناعي وخذ بونص","صخور جاية، لا توقف","لفّ حول الصخرة عشان تكسرها"],
+    night:n=>`الليلة ${n}`,peak:n=>`ليلة الذروة ${n}!`,peakSub:"سما أسرع وشهب أكثر",
+    cracked:"انكسر فايثون!",shower:"بونص زخّة الشهب",
+    twin:"التوأم! كاستور وبولوكس",grav:"جاذبية!",tail:"ذيل طويل!",shield:"الدرع شغّال",slow:"السما بطّأت",
+    pwn:{twin:"👯 توأم",grav:"🧲 جاذبية",tail:"🌠 ذيل",slow:"⏳ بطيء"},
+    hit:"آخ!",shieldHit:"الدرع نجّاك",near:"قريبة!",junk:"لفّيت الخردة!",wish:"نجمة أمنية!",streak:n=>`سلسلة x${n}`,
+    loopWords:[[5,"لفّة حلوة!"],[9,"كفو يا صياد!"],[14,"كاوبوي الفضاء!"],[22,"أمنيات بالكوم!"]],
+    hint:"لفّ حولي",lines:["شرارة صغيرة، بس أحد تمنّى عليك.","شهاب محترم. ثلاثة شافوك وقالوا الله!","السما كلها تصوّرك. بطل الشهب.","علماء الفلك بيسمّون الزخّة باسمك."],
+    shared:"انتسخ! أرسله للقروب 📲",shareText:(s,l)=>`جبت ${s} في صيد الشهب بلفّة فيها ${l} نجمة 🌠 تقدر تغلبني؟`}
+};
+let lang='en';
+try{ lang=localStorage.getItem('daily_lang')||((navigator.language||'').startsWith('ar')?'ar':'en'); }catch(e){}
+function applyLang(){
+  document.documentElement.lang=lang; document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(el=>{ const v=T[lang][el.dataset.t]; if(typeof v==='string') el.textContent=v; });
+  $('lang').textContent=lang==='ar'?'English':'عربي';
+  $('bossName').textContent=T[lang].phases[3];
+  hud();
+}
+$('lang').onclick=()=>{ lang=lang==='ar'?'en':'ar'; try{localStorage.setItem('daily_lang',lang)}catch(e){} applyLang(); if(state==='over'){ overText(); if(window.DD) DD.show($('lb'),'starlasso',Math.floor(score)); } };
+
+/* ---------- canvas & audio ---------- */
+const cv=$('c'), ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,S=1,sky=null;
+function resize(){
+  DPR=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  S=Math.max(.8,Math.min(1.3,Math.min(W,H*.62)/390));
+  buildSky();
+}
+addEventListener('resize',resize);
+let AC=null;
+function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC&&AC.state==='suspended') AC.resume(); return AC; }
+function beep(f,d,type='triangle',v=.05,slide=0){
+  const a=AC; if(!a) return; const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(slide) o.frequency.exponentialRampToValueAtTime(f*slide,t+d);
+  g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t+d+.02);
+}
+const PENTA=[0,2,4,7,9,12,14,16,19,21];
+function loopSnd(n){ for(let i=0;i<Math.min(6,1+Math.floor(n/2));i++) setTimeout(()=>beep(523*Math.pow(2,PENTA[Math.min(9,i+Math.floor(n/4))]/12),.3,'sine',.045),i*55); }
+function hitSnd(){ beep(160,.4,'sawtooth',.07,.4); }
+function puSnd(){ beep(660,.12,'square',.035,1.5); setTimeout(()=>beep(990,.18,'square',.03,1.3),90); }
+
+/* ---------- sky ---------- */
+const GEM=[[.70,.10],[.76,.13],[.73,.20],[.79,.22],[.69,.28],[.75,.33],[.64,.35],[.82,.30]]; // stylised Gemini twins
+function buildSky(){
+  sky=document.createElement('canvas'); sky.width=W*DPR; sky.height=H*DPR;
+  const g=sky.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+  const gr=g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#050822'); gr.addColorStop(.55,'#0d1240'); gr.addColorStop(1,'#1d1550');
+  g.fillStyle=gr; g.fillRect(0,0,W,H);
+  // milky band
+  g.save(); g.translate(W*.5,H*.5); g.rotate(-.6);
+  const mb=g.createLinearGradient(0,-H*.18,0,H*.18); mb.addColorStop(0,'#8a6bff00'); mb.addColorStop(.5,'#8a6bff22'); mb.addColorStop(1,'#8a6bff00');
+  g.fillStyle=mb; g.fillRect(-W*1.2,-H*.18,W*2.4,H*.36); g.restore();
+  for(let i=0;i<Math.floor(W*H/1800);i++){ g.globalAlpha=Math.random()*.7+.15; g.fillStyle=Math.random()<.15?'#ffe7b0':'#fff'; const r=Math.random()<.06?1.6:.8; g.beginPath(); g.arc(Math.random()*W,Math.random()*H,r,0,7); g.fill(); }
+  g.globalAlpha=.25; g.strokeStyle='#9fc4ff'; g.lineWidth=1;
+  const P=GEM.map(p=>[p[0]*W,p[1]*H]);
+  [[0,2],[2,4],[4,6],[1,3],[3,5],[5,7],[0,1]].forEach(([a,b])=>{ g.beginPath(); g.moveTo(P[a][0],P[a][1]); g.lineTo(P[b][0],P[b][1]); g.stroke(); });
+  g.globalAlpha=.85; g.fillStyle='#fff'; P.forEach((p,i)=>{ g.beginPath(); g.arc(p[0],p[1],i<2?2.4:1.5,0,7); g.fill(); });
+  g.globalAlpha=1;
+  // horizon silhouettes (desert dunes, a pine ridge and a city — everyone is watching)
+  g.fillStyle='#04061a';
+  g.beginPath(); g.moveTo(0,H); for(let x=0;x<=W;x+=8){ g.lineTo(x,H-28*S-Math.sin(x*.012)*14*S-Math.sin(x*.031)*6*S); } g.lineTo(W,H); g.fill();
+}
+
+/* ---------- state ---------- */
+let state='menu',score=0,lives=3,mult=1,streak=0,streakT=0,phase=0,phaseT=0,cycle=0,invT=0,shake=0,flash=0;
+let head={x:0,y:0,a:0},trail=[],trailLen=0,target=null,keyTurn=0;
+let dust=[],junk=[],pus=[],parts=[],pops=[],loops=[],ambient=[],boss=null;
+let pw={twin:0,grav:0,tail:0,slow:0},shield=false,puT=0,dustTotal=0,bestLoop=0,bossKills=0,clusterT=0,junkT=0,rockT=0,best=0,elapsed=0;
+try{ best=+localStorage.getItem('starlasso_best')||0; }catch(e){}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const PH_LEN=[20,20,18,0];
+function banner(a,b,ms=1500){ const el=$('banner'); el.innerHTML=a+(b?`<small>${b}</small>`:''); el.classList.add('on'); clearTimeout(banner.t); banner.t=setTimeout(()=>el.classList.remove('on'),ms); }
+function pop(x,y,txt,col='#fff',big=false){ pops.push({x,y,txt,col,l:1,big}); }
+function burst(x,y,col,n=12,sp=3){ for(let i=0;i<n;i++){ const a=Math.random()*6.283,v=(40+Math.random()*120)*sp/3; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.5+Math.random()*.5,col,r:2+Math.random()*3}); } }
+function speed(){ return (175+cycle*18+Math.min(40,elapsed*.35))*S; }
+function maxTrail(){ return (640+Math.min(160,cycle*40))*S*(pw.tail>0?1.65:1); }
+function playTop(){ return Math.max(70,H*.09); }
+function playBot(){ return H-34*S; }
+
+function start(){
+  ac(); score=0; lives=3; mult=1; streak=0; streakT=0; phase=0; phaseT=0; cycle=0; invT=1.5; shake=0; elapsed=0;
+  dust=[]; junk=[]; pus=[]; parts=[]; pops=[]; loops=[]; boss=null; pw={twin:0,grav:0,tail:0,slow:0}; shield=false;
+  puT=6; dustTotal=0; bestLoop=0; bossKills=0; clusterT=0; junkT=2; rockT=3;
+  head={x:W*.5,y:H*.62,a:-Math.PI/2}; trail=[{x:head.x,y:head.y}]; trailLen=0; target=null;
+  state='play'; document.body.classList.add('playing');
+  $('start').classList.add('hide'); $('over').classList.add('hide'); $('hud').style.display='flex';
+  spawnCluster(W*.5,H*.38,7); spawnCluster(W*.3,H*.55,5);
+  enterPhase(0);
+}
+function enterPhase(p){
+  phase=p; phaseT=0;
+  const t=T[lang];
+  if(p===3){ spawnBoss(); banner('☄️ '+t.phases[3],t.phaseSub[3],1900); }
+  else banner(t.night(cycle*3+p+1)+' · '+t.phases[p],t.phaseSub[p],1700);
+  hud();
+}
+function spawnCluster(cx,cy,n){
+  cx=cx??rnd(50,W-50); cy=cy??rnd(playTop()+40,playBot()-40);
+  const wishP=.07+cycle*.01;
+  for(let i=0;i<n;i++){ const a=Math.random()*6.283,r=rnd(6,40)*S;
+    const w=Math.random()<wishP;
+    dust.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,vx:rnd(-12,12)*S,vy:rnd(-12,12)*S,life:rnd(11,15),ph:Math.random()*6.283,wish:w});
+  }
+}
+function spawnSat(){
+  const side=Math.random()<.5, y=rnd(playTop()+20,playBot()-30), v=rnd(35,60+cycle*12)*S;
+  junk.push({kind:'sat',x:side?-30:W+30,y,vx:side?v:-v,vy:rnd(-10,10)*S,r:15*S,rot:Math.random()*6,vr:rnd(-1,1),near:false});
+}
+function spawnRock(fromX,fromY,ang,v){
+  const a=ang??(Math.PI*.62+rnd(-.25,.25)); // falling from the Gemini radiant (top right)
+  const x=fromX??rnd(W*.2,W*1.1), y=fromY??-20;
+  const sp=v??rnd(120,170+cycle*20)*S;
+  junk.push({kind:'rock',x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rnd(9,13)*S,rot:Math.random()*6,vr:rnd(-3,3),near:false,shape:Array.from({length:7},()=>rnd(.75,1.15))});
+}
+function spawnBoss(){
+  const hp=3+cycle;
+  boss={x:W*.5,y:playTop()+90*S,vx:(Math.random()<.5?1:-1)*(30+cycle*8)*S,vy:22*S,r:38*S,hp,max:hp,shotT:2.5,rot:0,hurt:0,shape:Array.from({length:11},()=>rnd(.82,1.12))};
+  $('boss').style.display='block'; $('bossFill').style.width='100%';
+}
+function spawnPU(x,y){
+  const kinds=['twin','grav','tail','shield','slow'];
+  const k=kinds[Math.floor(Math.random()*kinds.length)];
+  pus.push({k,x:x??rnd(50,W-50),y:y??rnd(playTop()+40,playBot()-40),life:10,ph:0});
+}
+const PU_ICON={twin:'👯',grav:'🧲',tail:'🌠',shield:'🛡️',slow:'⏳'};
+function takePU(p){
+  const t=T[lang]; puSnd(); burst(p.x,p.y,'#6ff3ff',16,4);
+  if(p.k==='shield'){ shield=true; pop(p.x,p.y,t.shield,'#6ff3ff',true); }
+  else { pw[p.k]=p.k==='twin'?10:p.k==='slow'?7:9; pop(p.x,p.y,t[p.k],'#6ff3ff',true); }
+  hud();
+}
+
+/* ---------- geometry ---------- */
+function segX(a,b,c,d){
+  const r1x=b.x-a.x,r1y=b.y-a.y,r2x=d.x-c.x,r2y=d.y-c.y,den=r1x*r2y-r1y*r2x;
+  if(Math.abs(den)<1e-9) return null;
+  const t=((c.x-a.x)*r2y-(c.y-a.y)*r2x)/den, u=((c.x-a.x)*r1y-(c.y-a.y)*r1x)/den;
+  return (t>=0&&t<=1&&u>=0&&u<=1)?{x:a.x+r1x*t,y:a.y+r1y*t}:null;
+}
+function inPoly(x,y,P){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j]; if(((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y)+a.x)) c=!c; } return c; }
+function area(P){ let s=0; for(let i=0,j=P.length-1;i<P.length;j=i++) s+=(P[j].x+P[i].x)*(P[j].y-P[i].y); return Math.abs(s/2); }
+
+/* ---------- loops ---------- */
+function closeLoop(poly){
+  if(area(poly)<700*S*S) return;
+  const polys=[poly]; if(pw.twin>0) polys.push(poly.map(p=>({x:W-p.x,y:p.y})));
+  const inside=(x,y)=>polys.some(P=>inPoly(x,y,P));
+  let n=0,pts=0,junkN=0,cx=0,cy=0;
+  dust=dust.filter(d=>{ if(inside(d.x,d.y)){ n++; pts+=d.wish?60:10; cx+=d.x; cy+=d.y; burst(d.x,d.y,d.wish?'#ffd66b':'#bfe9ff',d.wish?14:6,2.4); if(d.wish) pop(d.x,d.y-14,T[lang].wish,'#ffd66b'); return false; } return true; });
+  junk=junk.filter(j=>{ if(inside(j.x,j.y)){ junkN++; pts+=j.kind==='sat'?45:30; cx+=j.x; cy+=j.y; burst(j.x,j.y,'#ff8a5a',18,4); return false; } return true; });
+  pus=pus.filter(p=>{ if(inside(p.x,p.y)){ takePU(p); return false; } return true; });
+  let bossHit=false;
+  if(boss&&inside(boss.x,boss.y)){ bossHit=true; boss.hp--; boss.hurt=.4; shake=10; burst(boss.x,boss.y,'#ff9a5a',30,6); beep(110,.35,'square',.07,.5); pts+=80; cx+=boss.x; cy+=boss.y; n++; if(boss.hp<=0) killBoss(); else $('bossFill').style.width=(boss.hp/boss.max*100)+'%'; }
+  const total=n+junkN;
+  loops.push({poly:polys,l:1,col:total?'#6ff3ff':'#ffffff'});
+  if(!total) return;
+  dustTotal+=n; if(total>bestLoop) bestLoop=total;
+  streak++; streakT=2.6; mult=Math.min(8,1+Math.floor(streak/2));
+  const loopX=1+.25*(total-1);
+  const gain=Math.round(pts*loopX*mult);
+  score+=gain; cx/=total; cy/=total;
+  pop(cx,cy,'+'+gain+(mult>1?'  x'+mult:''),'#ffd66b',true);
+  const w=T[lang].loopWords.filter(x=>total>=x[0]).pop(); if(w) banner(w[1],'',900);
+  if(junkN) pop(cx,cy+26,T[lang].junk,'#ff9a5a');
+  loopSnd(total); flash=Math.min(.35,.08+total*.02); if(total>=8) shake=Math.max(shake,6);
+  if(navigator.vibrate&&total>=6) try{navigator.vibrate(25)}catch(e){}
+  hud();
+}
+function killBoss(){
+  const t=T[lang], b=boss; bossKills++;
+  const bonus=500*(cycle+1)*mult; score+=bonus;
+  burst(b.x,b.y,'#ffb45a',60,9); burst(b.x,b.y,'#fff',30,6); shake=18; flash=.5;
+  beep(80,.8,'sawtooth',.08,.3); setTimeout(()=>loopSnd(20),200);
+  pop(b.x,b.y,'+'+bonus,'#ffd66b',true);
+  boss=null; $('boss').style.display='none';
+  junk=junk.filter(j=>{ if(j.kind==='rock'){ burst(j.x,j.y,'#ff8a5a',6,3); return false; } return true; });
+  for(let i=0;i<5;i++) spawnCluster(null,null,6);
+  spawnPU(b.x,b.y);
+  cycle++; banner(t.cracked,t.peak(cycle+1)+' · '+t.peakSub,2200);
+  setTimeout(()=>{ if(state==='play') enterPhase(0); },1200); phase=-1;
+}
+function hurt(x,y){
+  const t=T[lang];
+  if(invT>0) return;
+  if(shield){ shield=false; invT=1.2; burst(x,y,'#6ff3ff',24,5); pop(head.x,head.y-20,t.shieldHit,'#6ff3ff',true); beep(400,.2,'square',.05,.5); hud(); return; }
+  lives--; invT=2; shake=16; flash=.4; hitSnd(); burst(head.x,head.y,'#ff5a6e',30,6);
+  pop(head.x,head.y-20,t.hit,'#ff5a6e',true); streak=0; mult=1;
+  trail=[{x:head.x,y:head.y}]; trailLen=0;
+  if(navigator.vibrate) try{navigator.vibrate(80)}catch(e){}
+  hud(); if(lives<=0) end();
+}
+
+/* ---------- update ---------- */
+function updAmbient(dt){
+  // ambient meteors from the Gemini radiant
+  if(Math.random()<dt*(1.4+cycle*.5)){ const rx=GEM[0][0]*W,ry=GEM[0][1]*H,a=rnd(0,6.283); ambient.push({x:rx+Math.cos(a)*rnd(20,80),y:ry+Math.sin(a)*rnd(20,80),vx:Math.cos(a)*rnd(400,700),vy:Math.sin(a)*rnd(400,700),l:rnd(.3,.6)}); }
+  ambient.forEach(a=>{ a.x+=a.vx*dt; a.y+=a.vy*dt; a.l-=dt; }); ambient=ambient.filter(a=>a.l>0);
+}
+function update(dt){
+  updAmbient(dt);
+  if(state!=='play'){ parts.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.l-=dt*1.3; }); parts=parts.filter(p=>p.l>0); return; }
+  elapsed+=dt; phaseT+=dt; if(invT>0) invT-=dt;
+  for(const k in pw) if(pw[k]>0){ pw[k]-=dt; if(pw[k]<=0){ pw[k]=0; hud(); } }
+  if(streakT>0){ streakT-=dt; if(streakT<=0){ streak=0; mult=1; hud(); } }
+  const sdt=pw.slow>0?dt*.45:dt; // slow sky: everything but you
+  // steer
+  let turn=0; const TURN=5.2;
+  if(target){ let d=Math.atan2(target.y-head.y,target.x-head.x)-head.a; d=Math.atan2(Math.sin(d),Math.cos(d)); const dist=Math.hypot(target.x-head.x,target.y-head.y); if(dist>8) turn=Math.max(-1,Math.min(1,d*3)); }
+  else if(keyTurn) turn=keyTurn;
+  head.a+=turn*TURN*dt;
+  const v=speed(); head.x+=Math.cos(head.a)*v*dt; head.y+=Math.sin(head.a)*v*dt;
+  // bounce off edges
+  const m=10;
+  if(head.x<m){ head.x=m; head.a=Math.PI-head.a; } if(head.x>W-m){ head.x=W-m; head.a=Math.PI-head.a; }
+  if(head.y<playTop()-30){ head.y=playTop()-30; head.a=-head.a; } if(head.y>playBot()){ head.y=playBot(); head.a=-head.a; }
+  // trail
+  const last=trail[trail.length-1], dl=Math.hypot(head.x-last.x,head.y-last.y);
+  if(dl>=6*S){
+    const np={x:head.x,y:head.y}; trail.push(np); trailLen+=dl;
+    const n=trail.length;
+    if(n>4){ const a=trail[n-2],b=trail[n-1];
+      for(let i=n-5;i>=0;i--){ const X=segX(a,b,trail[i],trail[i+1]); if(X){ const poly=[X,...trail.slice(i+1,n-1)]; closeLoop(poly); trail=[X,{x:head.x,y:head.y}]; trailLen=Math.hypot(head.x-X.x,head.y-X.y); break; } }
+    }
+    const mt=maxTrail();
+    while(trailLen>mt&&trail.length>2){ trailLen-=Math.hypot(trail[1].x-trail[0].x,trail[1].y-trail[0].y); trail.shift(); }
+  }
+  // phases
+  if(phase>=0&&phase<3&&phaseT>PH_LEN[phase]) enterPhase(phase+1);
+  // spawns
+  clusterT-=dt; const dustCap=26+cycle*4;
+  if(clusterT<=0&&dust.length<dustCap){ spawnCluster(null,null,Math.floor(rnd(4,8))); clusterT=rnd(1.3,2.2); }
+  puT-=dt; if(puT<=0){ spawnPU(); puT=rnd(9,13); }
+  const satCap=[1,3,2,1][Math.max(0,phase)]+cycle;
+  junkT-=dt; if(junkT<=0&&junk.filter(j=>j.kind==='sat').length<satCap){ spawnSat(); junkT=rnd(2,4)/(1+cycle*.25); }
+  if(phase===2||cycle>0&&phase!==3){ rockT-=dt; if(rockT<=0){ spawnRock(); if(cycle>0||phaseT>8) spawnRock(); rockT=rnd(1.2,2)/(1+cycle*.2); } }
+  // dust
+  for(const d of dust){
+    if(pw.grav>0){ const dx=head.x-d.x,dy=head.y-d.y,dd=Math.hypot(dx,dy)+1; if(dd<240*S){ d.vx+=dx/dd*160*S*dt; d.vy+=dy/dd*160*S*dt; } }
+    d.vx*=1-.6*dt; d.vy*=1-.6*dt; d.x+=d.vx*sdt; d.y+=d.vy*sdt; d.life-=sdt; d.ph+=dt*4;
+    if(pw.grav>0&&Math.hypot(head.x-d.x,head.y-d.y)<14*S){ d.life=0; dustTotal++; const g=Math.round((d.wish?30:5)*mult); score+=g; burst(d.x,d.y,'#bfe9ff',4,2); }
+  }
+  dust=dust.filter(d=>d.life>0&&d.x>-40&&d.x<W+40&&d.y>-40&&d.y<H+40);
+  // power-ups
+  for(const p of pus){ p.life-=dt; p.ph+=dt; if(Math.hypot(p.x-head.x,p.y-head.y)<24*S){ p.life=-1; takePU(p); } }
+  pus=pus.filter(p=>p.life>0);
+  // junk
+  const hitR=7*S;
+  for(const j of junk){
+    j.x+=j.vx*sdt; j.y+=j.vy*sdt; j.rot+=j.vr*sdt;
+    if(j.kind==='sat'){ if(j.y<playTop()||j.y>playBot()) j.vy*=-1; }
+    const d=Math.hypot(j.x-head.x,j.y-head.y);
+    if(d<j.r+hitR){ j.dead=true; burst(j.x,j.y,'#ff8a5a',16,4); hurt(j.x,j.y); if(state!=='play') return; continue; }
+    if(!j.near&&d<j.r+hitR+20*S&&invT<=0){ j.near=true; const g=15*mult; score+=g; pop(head.x,head.y-18,T[lang].near+' +'+g,'#ff9ad5'); beep(1200,.06,'sine',.03); }
+  }
+  junk=junk.filter(j=>!j.dead&&j.x>-60&&j.x<W+60&&j.y<H+60&&j.y>-80);
+  // boss
+  if(boss){
+    const b=boss; b.x+=b.vx*sdt; b.y+=b.vy*sdt; b.rot+=.3*sdt; if(b.hurt>0) b.hurt-=dt;
+    if(b.x<b.r+10||b.x>W-b.r-10) b.vx*=-1; if(b.y<playTop()+b.r||b.y>playBot()-b.r-40) b.vy*=-1;
+    b.shotT-=sdt;
+    if(b.shotT<=0){ const a=Math.atan2(head.y-b.y,head.x-b.x); const k=1+Math.min(3,cycle); for(let i=0;i<k;i++) spawnRock(b.x,b.y,a+(i-(k-1)/2)*.35,(110+cycle*15)*S); b.shotT=Math.max(1.1,2.4-cycle*.3); beep(140,.15,'square',.04,.6); }
+    if(Math.hypot(b.x-head.x,b.y-head.y)<b.r+hitR){ hurt(b.x,b.y); if(state!=='play') return; }
+  }
+  parts.forEach(p=>{ p.x+=p.vx*dt; p.y+=p.vy*dt; p.vx*=1-2*dt; p.vy*=1-2*dt; p.l-=dt*1.3; }); parts=parts.filter(p=>p.l>0);
+  pops.forEach(p=>{ p.y-=40*dt; p.l-=dt*.9; }); pops=pops.filter(p=>p.l>0);
+  loops.forEach(l=>l.l-=dt*2); loops=loops.filter(l=>l.l>0);
+  if(shake>0) shake=Math.max(0,shake-dt*40); if(flash>0) flash=Math.max(0,flash-dt*1.2);
+  hudScore();
+}
+
+/* ---------- draw ---------- */
+function star5(x,y,r,rot){ ctx.beginPath(); for(let i=0;i<10;i++){ const a=rot+i*Math.PI/5,rr=i%2?r*.45:r; ctx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } ctx.closePath(); }
+function drawTrail(T2,mirror){
+  if(T2.length<2) return;
+  ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+  const n=T2.length, col=mirror?'255,111,216':'111,243,255';
+  for(let i=1;i<n;i++){
+    const k=i/n; ctx.strokeStyle=`rgba(${col},${.08+k*.75})`; ctx.lineWidth=(1.5+k*6)*S;
+    const a=T2[i-1],b=T2[i]; ctx.beginPath(); ctx.moveTo(mirror?W-a.x:a.x,a.y); ctx.lineTo(mirror?W-b.x:b.x,b.y); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawHead(x,y,a,mirror){
+  const blink=invT>0&&Math.floor(invT*12)%2===0&&!mirror; if(blink) return;
+  const g=ctx.createRadialGradient(x,y,0,x,y,26*S); g.addColorStop(0,'#ffffff'); g.addColorStop(.25,mirror?'#ffc2ef':'#c9fbff'); g.addColorStop(1,'rgba(111,243,255,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,26*S,0,7); ctx.fill();
+  ctx.fillStyle='#fff'; star5(x,y,9*S,a+elapsed*3); ctx.fill();
+  if(shield&&!mirror){ ctx.strokeStyle='#6ff3ffaa'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(x,y,17*S+Math.sin(elapsed*6)*2,0,7); ctx.stroke(); }
+}
+function drawSat(j){
+  ctx.save(); ctx.translate(j.x,j.y); ctx.rotate(j.rot); const r=j.r;
+  ctx.fillStyle='#2b4f9e'; ctx.fillRect(-r*1.7,-r*.35,r*.95,r*.7); ctx.fillRect(r*.75,-r*.35,r*.95,r*.7);
+  ctx.strokeStyle='#8fb4ff'; ctx.lineWidth=1; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.moveTo(-r*1.7+i*r*.32,-r*.35); ctx.lineTo(-r*1.7+i*r*.32,r*.35); ctx.stroke(); ctx.beginPath(); ctx.moveTo(r*.75+i*r*.32,-r*.35); ctx.lineTo(r*.75+i*r*.32,r*.35); ctx.stroke(); }
+  ctx.fillStyle='#c9ccd8'; ctx.fillRect(-r*.75,-r*.55,r*1.5,r*1.1); ctx.fillStyle='#ff5a6e'; ctx.beginPath(); ctx.arc(0,-r*.55,r*.2,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawRock(x,y,r,rot,shape,col,hurt){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot);
+  ctx.fillStyle=hurt?'#ffd0a0':col; ctx.beginPath(); shape.forEach((s,i)=>{ const a=i/shape.length*6.283; ctx.lineTo(Math.cos(a)*r*s,Math.sin(a)*r*s); }); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#00000033'; ctx.beginPath(); ctx.arc(-r*.25,-r*.2,r*.22,0,7); ctx.arc(r*.3,r*.25,r*.15,0,7); ctx.fill();
+  ctx.restore();
+}
+function draw(){
+  ctx.save(); ctx.clearRect(0,0,W,H);
+  if(shake>0) ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+  if(sky) ctx.drawImage(sky,0,0,W,H);
+  // ambient meteors
+  ctx.lineCap='round';
+  for(const a of ambient){ ctx.strokeStyle=`rgba(255,255,255,${a.l*1.3})`; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(a.x-a.vx*.06,a.y-a.vy*.06); ctx.stroke(); }
+  // loop flashes
+  for(const L of loops){ for(const P of L.poly){ ctx.fillStyle=L.col==='#ffffff'?`rgba(255,255,255,${L.l*.08})`:`rgba(111,243,255,${L.l*.28})`; ctx.beginPath(); P.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y)); ctx.closePath(); ctx.fill(); } }
+  // dust
+  for(const d of dust){
+    const al=Math.min(1,d.life/2), tw=.7+Math.sin(d.ph)*.3, r=(d.wish?9:4.5)*S*tw;
+    ctx.globalAlpha=al;
+    const g=ctx.createRadialGradient(d.x,d.y,0,d.x,d.y,r*3); g.addColorStop(0,d.wish?'#fff3c0':'#e8f8ff'); g.addColorStop(1,d.wish?'rgba(255,214,107,0)':'rgba(140,200,255,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(d.x,d.y,r*3,0,7); ctx.fill();
+    ctx.fillStyle=d.wish?'#ffd66b':'#fff'; star5(d.x,d.y,r,d.ph*.3); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  // power-ups
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(const p of pus){ const bob=Math.sin(p.ph*3)*3; ctx.globalAlpha=p.life<2?(Math.floor(p.life*8)%2?.4:1):1;
+    ctx.fillStyle='#6ff3ff33'; ctx.strokeStyle='#6ff3ff'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(p.x,p.y+bob,17*S,0,7); ctx.fill(); ctx.stroke();
+    ctx.font=`${18*S}px system-ui`; ctx.fillText(PU_ICON[p.k],p.x,p.y+bob+1); }
+  ctx.globalAlpha=1;
+  // junk
+  for(const j of junk){ if(j.kind==='sat') drawSat(j); else { ctx.strokeStyle='#ff8a5a30'; ctx.lineWidth=j.r*.7; ctx.beginPath(); ctx.moveTo(j.x,j.y); ctx.lineTo(j.x-j.vx*.12,j.y-j.vy*.12); ctx.stroke(); drawRock(j.x,j.y,j.r,j.rot,j.shape,'#8a6a5a'); } }
+  // boss
+  if(boss){ const b=boss; const g=ctx.createRadialGradient(b.x,b.y,b.r*.6,b.x,b.y,b.r*1.8); g.addColorStop(0,'rgba(255,120,60,.35)'); g.addColorStop(1,'rgba(255,120,60,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(b.x,b.y,b.r*1.8,0,7); ctx.fill();
+    drawRock(b.x,b.y,b.r,b.rot,b.shape,'#6e5446',b.hurt>0);
+    ctx.strokeStyle='#ffb45a'; ctx.lineWidth=2; for(let i=0;i<b.max-b.hp;i++){ const a=i*2.1+.4; ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x+Math.cos(a+b.rot)*b.r*.9,b.y+Math.sin(a+b.rot)*b.r*.9); ctx.stroke(); }
+    ctx.fillStyle='#fff'; ctx.font=`900 ${16*S}px system-ui`; ctx.fillText('☄️',b.x,b.y-b.r-12*S); }
+  // first-run hint: a dashed loop around the nearest cloud
+  if(state==='play'&&bestLoop===0&&elapsed<14&&dust.length){
+    let c=dust[0]; ctx.save(); ctx.setLineDash([8,8]); ctx.lineDashOffset=-elapsed*40; ctx.strokeStyle='#ffffffaa'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(c.x,c.y,70*S,0,7); ctx.stroke(); ctx.restore();
+    ctx.font=`800 ${14*S}px system-ui`; ctx.fillStyle='#fff'; ctx.fillText('➰ '+T[lang].hint,c.x,c.y-82*S);
+  }
+  // trails & heads
+  if(state==='play'){
+    if(pw.twin>0){ ctx.globalAlpha=pw.twin<2?(Math.floor(pw.twin*8)%2?.3:.8):.8; drawTrail(trail,true); drawHead(W-head.x,head.y,Math.PI-head.a,true); ctx.globalAlpha=1; }
+    drawTrail(trail,false); drawHead(head.x,head.y,head.a,false);
+    if(target){ ctx.strokeStyle='#ffffff33'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(target.x,target.y,14,0,7); ctx.stroke(); }
+  }
+  // particles
+  for(const p of parts){ ctx.globalAlpha=Math.max(0,p.l); ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); }
+  ctx.globalAlpha=1;
+  for(const p of pops){ ctx.globalAlpha=Math.min(1,p.l*1.5); ctx.font=`900 ${(p.big?22:15)*S}px system-ui`; ctx.lineWidth=4; ctx.strokeStyle='#000a'; ctx.strokeText(p.txt,p.x,p.y); ctx.fillStyle=p.col; ctx.fillText(p.txt,p.x,p.y); }
+  ctx.globalAlpha=1;
+  ctx.restore();
+  if(flash>0){ ctx.fillStyle=`rgba(200,240,255,${flash*.4})`; ctx.fillRect(0,0,W,H); }
+}
+
+/* ---------- hud ---------- */
+function hudScore(){ $('score').textContent=Math.floor(score).toLocaleString('en'); }
+function hud(){
+  const t=T[lang]; hudScore();
+  $('sub').textContent=mult>1?t.streak(mult):'';
+  const p=phase<0?3:phase; $('phase').textContent=t.night(cycle*3+Math.min(p,2)+1)+(phase===3?' · ☄️':'');
+  $('lives').textContent='💫'.repeat(Math.max(0,lives))+(shield?' 🛡️':'');
+  $('pw').textContent=Object.keys(pw).filter(k=>pw[k]>0).map(k=>t.pwn[k]).join(' ');
+}
+function end(){
+  state='over'; document.body.classList.remove('playing'); $('boss').style.display='none';
+  const s=Math.floor(score);
+  if(s>best){ best=s; try{localStorage.setItem('starlasso_best',best)}catch(e){} }
+  setTimeout(()=>{
+    $('hud').style.display='none';
+    $('final').textContent=s.toLocaleString('en'); $('best').textContent=best.toLocaleString('en');
+    $('sDust').textContent=dustTotal; $('sLoop').textContent=bestLoop; $('sBoss').textContent=bossKills;
+    overText(); $('over').classList.remove('hide');
+    if(window.DD) DD.show($('lb'),'starlasso',s);
+  },900);
+}
+function overText(){ $('why').textContent=T[lang].why; const L=T[lang].lines,s=score; $('line').textContent=L[s<1500?0:s<6000?1:s<20000?2:3]; }
+
+/* ---------- input ---------- */
+function setTarget(e){ target={x:e.clientX,y:e.clientY}; }
+cv.addEventListener('pointerdown',e=>{ if(state==='play'){ setTarget(e); try{cv.setPointerCapture(e.pointerId)}catch(_){} } });
+cv.addEventListener('pointermove',e=>{ if(state==='play'&&(e.buttons||e.pointerType==='mouse')) setTarget(e); });
+cv.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') target=null; });
+cv.addEventListener('pointercancel',()=>{ target=null; });
+cv.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') target=null; });
+const keys={};
+addEventListener('keydown',e=>{
+  if((e.key===' '||e.key==='Enter')&&(state==='menu'||state==='over')){ if(!$('dd-name')||document.activeElement!==$('dd-name')){ e.preventDefault(); start(); } return; }
+  keys[e.key]=true; target=null; upd();
+});
+addEventListener('keyup',e=>{ keys[e.key]=false; upd(); });
+function upd(){ keyTurn=((keys.ArrowRight||keys.d||keys.D)?1:0)-((keys.ArrowLeft||keys.a||keys.A)?1:0); }
+$('play').onclick=start; $('again').onclick=start;
+$('share').onclick=async()=>{
+  const text=T[lang].shareText(Math.floor(score),bestLoop),url=location.href;
+  try{ if(navigator.share){ await navigator.share({title:'Star Lasso',text,url}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text+' '+url); $('share').textContent=T[lang].shared; }catch(e){}
+};
+document.addEventListener('visibilitychange',()=>{ last=performance.now(); });
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function frame(now){ const dt=Math.min(.05,(now-last)/1000); last=now; update(dt); draw(); requestAnimationFrame(frame); }
+resize(); applyLang(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

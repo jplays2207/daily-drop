@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1638"/><stop offset="1" stop-color="#1a2c63"/></linearGradient>
+    <radialGradient id="cloth" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2f6fe0"/><stop offset="1" stop-color="#1c49a8"/></radialGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffb43c" stop-opacity=".45"/><stop offset="1" stop-color="#ffb43c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ffe27a"/><stop offset="1" stop-color="#c98a00"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff7d93"/><stop offset="1" stop-color="#b3123a"/></linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+  <g fill="#fff" opacity=".5"><circle cx="30" cy="40" r="2"/><circle cx="360" cy="30" r="2"/><circle cx="80" cy="120" r="1.5"/><circle cx="330" cy="140" r="1.5"/><circle cx="20" cy="210" r="2"/><circle cx="385" cy="250" r="2"/></g>
+  <ellipse cx="200" cy="60" rx="190" ry="80" fill="url(#glow)"/>
+  <!-- menorah -->
+  <g stroke="#e7b84a" stroke-width="5" fill="none" stroke-linecap="round">
+    <path d="M200 92 V128 M180 130 H220"/>
+    <path d="M176 70 Q176 92 200 94 Q224 92 224 70"/><path d="M152 70 Q152 96 200 98 Q248 96 248 70"/>
+    <path d="M128 70 Q128 100 200 102 Q272 100 272 70"/><path d="M104 70 Q104 104 200 106 Q296 104 296 70"/>
+  </g>
+  <g fill="#9cc8ff"><rect x="101" y="52" width="6" height="16"/><rect x="125" y="52" width="6" height="16"/><rect x="149" y="52" width="6" height="16"/><rect x="173" y="52" width="6" height="16"/><rect x="221" y="52" width="6" height="16"/><rect x="245" y="52" width="6" height="16"/><rect x="269" y="52" width="6" height="16"/><rect x="293" y="52" width="6" height="16"/></g>
+  <rect x="197" y="42" width="6" height="18" fill="#fff"/>
+  <g fill="#ffcf4a"><ellipse cx="200" cy="34" rx="4" ry="8"/><ellipse cx="296" cy="44" rx="4" ry="8"/><ellipse cx="272" cy="44" rx="4" ry="8"/><ellipse cx="248" cy="44" rx="4" ry="8"/></g>
+  <!-- table -->
+  <ellipse cx="208" cy="282" rx="170" ry="108" fill="#000" opacity=".35"/>
+  <ellipse cx="200" cy="272" rx="172" ry="110" fill="#5e3a1c"/>
+  <ellipse cx="200" cy="268" rx="164" ry="102" fill="url(#cloth)"/>
+  <ellipse cx="200" cy="268" rx="150" ry="92" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>
+  <ellipse cx="200" cy="268" rx="162" ry="100" fill="none" stroke="#ff5470" stroke-width="4" opacity=".6"/>
+  <!-- red dreidel flying off -->
+  <g transform="translate(330 196) rotate(-25)">
+    <path d="M-60 6 h40 M-56 -8 h30" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/>
+    <rect x="-22" y="-22" width="44" height="44" rx="10" fill="#b3123a"/><rect x="-19" y="-19" width="38" height="38" rx="9" fill="url(#blue)"/>
+    <circle r="8" fill="#b3123a"/>
+  </g>
+  <!-- player dreidel -->
+  <g transform="translate(180 268)">
+    <circle r="62" fill="none" stroke="#ffe27a" stroke-opacity=".35" stroke-width="14"/>
+    <g transform="rotate(18)">
+      <rect x="-48" y="-48" width="96" height="96" rx="20" fill="#c98a00"/>
+      <rect x="-44" y="-44" width="88" height="88" rx="18" fill="url(#gold)"/>
+      <g fill="#a86b00" font-family="Times New Roman,serif" font-weight="900" font-size="28" text-anchor="middle">
+        <text y="-20">ג</text><text y="40" transform="rotate(0)">ש</text><text x="-30" y="10">נ</text><text x="30" y="10">ה</text>
+      </g>
+      <circle r="13" fill="#a86b00"/><circle cx="-4" cy="-4" r="5" fill="#fff" opacity=".7"/>
+    </g>
+  </g>
+  <!-- sparks + gelt -->
+  <g fill="#fff"><circle cx="262" cy="232" r="4"/><circle cx="276" cy="250" r="3"/><circle cx="258" cy="214" r="3"/><circle cx="284" cy="226" r="2.5"/></g>
+  <g><circle cx="90" cy="300" r="13" fill="#ffcf4a" stroke="#a86b00" stroke-width="3"/><circle cx="300" cy="318" r="11" fill="#ffcf4a" stroke="#a86b00" stroke-width="3"/></g>
+</svg>

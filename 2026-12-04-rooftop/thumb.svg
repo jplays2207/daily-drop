@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1233"/><stop offset=".7" stop-color="#1c2b63"/><stop offset="1" stop-color="#33407a"/></linearGradient>
+    <radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8" stop-opacity=".7"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shoe" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffc94a" stop-opacity=".8"/><stop offset="1" stop-color="#ffc94a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#sky)"/>
+  <g fill="#fff" opacity=".6"><circle cx="30" cy="40" r="2"/><circle cx="120" cy="24" r="1.5"/><circle cx="210" cy="60" r="2"/><circle cx="60" cy="120" r="1.5"/><circle cx="170" cy="130" r="1.2"/><circle cx="385" cy="170" r="2"/></g>
+  <circle cx="340" cy="120" r="80" fill="url(#moon)"/>
+  <circle cx="340" cy="120" r="30" fill="#fff3cf"/>
+  <circle cx="330" cy="113" r="6" fill="#e9dcb0"/><circle cx="350" cy="130" r="4" fill="#e9dcb0"/>
+  <!-- far gables + windmill -->
+  <path d="M0 400 V250 L30 222 L60 250 V236 L95 204 L130 236 V246 L160 218 L190 246 V230 L225 196 L260 230 V240 L295 210 L330 240 V226 L365 196 L400 226 V400Z" fill="#1f2c5e"/>
+  <g fill="#17224f"><rect x="62" y="170" width="18" height="70"/><g transform="translate(71 170) rotate(20)"><rect x="-3" y="-52" width="6" height="104"/><rect x="-52" y="-3" width="104" height="6"/></g></g>
+  <!-- canal -->
+  <rect y="372" width="400" height="28" fill="#0d1840"/>
+  <g stroke="#5f86d6" stroke-opacity=".5" stroke-width="3"><path d="M150 384h34M220 392h30"/></g>
+  <!-- left house -->
+  <rect x="-10" y="290" width="150" height="90" fill="#7a2e25"/>
+  <rect x="-14" y="290" width="158" height="8" fill="#f1e6d2"/>
+  <g fill="#ffcf6a"><rect x="18" y="314" width="24" height="38"/><rect x="82" y="314" width="24" height="38"/></g>
+  <g fill="#f1e6d2"><rect x="29" y="314" width="2" height="38"/><rect x="93" y="314" width="2" height="38"/><rect x="18" y="332" width="24" height="2"/><rect x="82" y="332" width="24" height="2"/></g>
+  <!-- right house with shoe chimney -->
+  <rect x="236" y="260" width="180" height="120" fill="#2b3e66"/>
+  <rect x="232" y="260" width="188" height="8" fill="#f1e6d2"/>
+  <g fill="#ffcf6a"><rect x="262" y="286" width="24" height="38"/></g><g fill="#1a2346"><rect x="330" y="286" width="24" height="38"/></g>
+  <g fill="#f1e6d2"><rect x="273" y="286" width="2" height="38"/><rect x="341" y="286" width="2" height="38"/><rect x="262" y="304" width="24" height="2"/><rect x="330" y="304" width="24" height="2"/></g>
+  <circle cx="320" cy="214" r="62" fill="url(#shoe)"/>
+  <rect x="302" y="214" width="36" height="46" fill="#a5412e"/>
+  <rect x="296" y="206" width="48" height="10" fill="#e8ddc8"/><rect x="301" y="207" width="38" height="5" fill="#111"/>
+  <text x="320" y="196" font-size="30" text-anchor="middle">👟</text>
+  <!-- falling gift + aim ring -->
+  <ellipse cx="320" cy="208" rx="16" ry="5" fill="none" stroke="#8affc8" stroke-width="3" stroke-dasharray="5 4"/>
+  <g transform="translate(300 160) rotate(14)"><rect x="-13" y="-13" width="26" height="26" fill="#ff4b5c"/><rect x="-2" y="-13" width="4" height="26" fill="#fff"/><rect x="-13" y="-2" width="26" height="4" fill="#fff"/><ellipse cx="-5" cy="-17" rx="5" ry="4" fill="none" stroke="#fff" stroke-width="2.5"/><ellipse cx="5" cy="-17" rx="5" ry="4" fill="none" stroke="#fff" stroke-width="2.5"/></g>
+  <path d="M250 150 q20 -6 34 4" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-dasharray="4 5"/>
+  <!-- horse and rider leaping the canal -->
+  <g transform="translate(168 252) rotate(-12) scale(1.5)">
+    <g stroke="#cfd3da" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-16 -18 l-8 7 l-6 4"/><path d="M-10 -18 l-6 8 l-4 6"/><path d="M12 -18 l10 4 l7 -4"/><path d="M18 -18 l9 2 l8 -5"/></g>
+    <path d="M-24 -28 q-14 2 -12 16" stroke="#bfc5cf" stroke-width="5" fill="none"/>
+    <ellipse cx="0" cy="-24" rx="26" ry="12" fill="#e7e9ee"/>
+    <path d="M14 -32 L26 -52 L34 -48 L24 -24Z" fill="#e7e9ee"/>
+    <ellipse cx="36" cy="-50" rx="11" ry="6.5" transform="rotate(26 36 -50)" fill="#e7e9ee"/>
+    <path d="M18 -36 L24 -56 L28 -54 L22 -34Z" fill="#bfc5cf"/>
+    <circle cx="34" cy="-53" r="1.7" fill="#111"/><path d="M27 -56 L29 -63 L31 -56Z" fill="#e7e9ee"/>
+    <rect x="-12" y="-34" width="22" height="14" fill="#d3172f"/><rect x="-12" y="-22" width="22" height="2" fill="#ffc94a"/>
+    <ellipse cx="-16" cy="-42" rx="10" ry="12" transform="rotate(-17 -16 -42)" fill="#7a5434"/>
+    <path d="M-10 -34 L-4 -62 L8 -62 L12 -34Z" fill="#c4142b"/>
+    <rect x="-1" y="-62" width="4" height="26" fill="#f6f1e7"/>
+    <circle cx="3" cy="-68" r="6" fill="#f3c9a4"/>
+    <path d="M-3 -67 Q3 -50 10 -67Z" fill="#fff"/>
+    <path d="M-4 -72 L3 -90 L10 -72Z" fill="#d3172f"/><rect x="-4" y="-74" width="14" height="3" fill="#ffc94a"/><rect x="2" y="-88" width="2" height="15" fill="#ffc94a"/>
+    <path d="M14 -30 L18 -82 a4 4 0 0 1 8 0" stroke="#ffc94a" stroke-width="2.5" fill="none"/>
+  </g>
+  <!-- cookies -->
+  <g fill="#b8692c"><circle cx="150" cy="262" r="6"/><circle cx="176" cy="252" r="6"/><circle cx="202" cy="250" r="6"/></g>
+  <!-- seagull -->
+  <g transform="translate(70 150)" stroke="#eee" stroke-width="4" fill="none" stroke-linecap="round"><path d="M0 0 q-10 -10 -20 -4 M0 0 q10 -10 20 -4"/></g>
+  <!-- title -->
+  <text x="200" y="44" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="34" fill="#fff" stroke="#c4142b" stroke-width="2" paint-order="stroke">ROOFTOP</text>
+  <text x="200" y="78" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="34" fill="#ffc94a" stroke="#000" stroke-opacity=".5" stroke-width="2" paint-order="stroke">GALLOP</text>
+</svg>
